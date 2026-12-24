@@ -1,105 +1,70 @@
 ---
 type: Feature
-title: Classical Input-Output Analysis (Leontief, Ghosh, Multipliers, Linkages)
-description: Leontief/Ghosh inverses, multipliers, linkages, SDA, extraction, footprints, price, impact, and network statistics.
-resource: https://github.com/FriedmanJP/Friedman-cli/blob/66bb97e50df7679fff068b78ed628da8c531e4f4/docs/src/commands/generated/io.md
-tags:
-  - friedman-cli
-  - io
-  - leontief
-  - ghosh
-  - multipliers
-  - linkages
-  - sda
-status: draft
-stale_after: 2026-12-27T00:00:00Z
-generated:
-  by: friedman-cli-okf/build
-  at: 2026-09-28T16:57:28Z
+title: "Leontief and Ghosh Models, Price Dual, Multipliers, Linkages, Extraction, and Structural Decomposition"
+description: "Classical demand-driven Leontief and supply-driven Ghosh models, direct coefficients, Type I/II multipliers, Rasmussen linkages, key-sector classification, price pass-through, network stats, hypothetical extraction, and two-polar SDA."
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/io.jl
+tags: [io, leontief, ghosh, multipliers, linkages, extraction, sda, price-model]
+generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:20:00Z" }
+verified:
+  - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:47:22Z" }
 sources:
-  - id: gen-io
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/66bb97e50df7679fff068b78ed628da8c531e4f4/docs/src/commands/generated/io.md
-    title: Generated io reference (flag surface and output tables)
-  - id: guide-io
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/66bb97e50df7679fff068b78ed628da8c531e4f4/docs/src/commands/io.md
-    title: io workflow guide (classical leaves and output conventions)
   - id: src-io
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/66bb97e50df7679fff068b78ed628da8c531e4f4/src/commands/io.jl
-    title: src/commands/io.jl leaf handlers
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/io.jl
+    title: "Friedman-cli src/pillars/io.jl source"
+  - id: src-jld2
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/storage/jld2_store.jl
+    title: "Friedman-cli src/storage/jld2_store.jl source"
+  - id: doc-footguns
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/footguns-and-recovery.md
+    title: "Friedman-cli footguns and automated recovery guide"
+  - id: doc-recipes
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/recipes.md
+    title: "Friedman-cli canonical agent recipes"
 ---
 
-# Summary
+Classical input-output operations in `frdc` consume `IOData` handles — either built via `io.build` in [MRIO and environmental IO](mrio-environmental.md) or referenced with colon-prefixed bundled tables (`:wiot`, `:bea_io`, `:bea_io_2017`, `:bea_io_2022`, `:wiod_mrio`).[^src-io][^doc-recipes] `io.leontief` computes the demand-driven technical coefficients $A = Z \hat{x}^{-1}$ and Leontief inverse $L = (I - A)^{-1}$, while `io.ghosh` computes the supply-driven allocation matrix $B = \hat{x}^{-1} Z$ and Ghosh inverse $G = (I - B)^{-1}$; both enforce Hawkins-Simon productivity checks (spectral radius `< 1`) via `--check-productive true` before inverting.[^src-io] Critically, `LeontiefModel` and `GhoshModel` are excluded from JLD2 serialization: passing `--save` to `io.leontief` or `io.ghosh` fails with `data/not-serializable` (exit `3`).[^src-jld2][^doc-footguns] Persist the parent `IOData` handle instead and recompute inverses on demand, or pass outputs through an in-memory DAG (`$step`) in [DAG and sweeps](../infrastructure/dag-sweeps.md).
 
-Classical linear IO over the Leontief inverse `L = (I - A)^-1` (demand-driven, `A = Z x^-1`) and the Ghosh inverse `G = (I - B)^-1` (supply-driven, `B = x^-1 Z`). Square matrices render wide (first column `sector`, then one column per sector); vector results render one row per sector. All leaves accept the shared IO input options (`--data`, `--n-sectors`, `--n-fd`, `--sectors`; default `:wiot`) plus `--format`/`--output`; leaves reading downloaded MRIO tables add `--parser csv|icio`.
+Downstream analytical ops split cleanly by serializability and plotting.[^src-io] `io.direct-coefficients` (`--side technical|allocation`) and `io.key-sectors` (`--forward ghosh|leontief`, returning Rasmussen quadrants `key`, `backward`, `forward`, `weak`) emit inline tables without handles or plots. `io.multipliers` (`--kind output|income|employment`, `--closed` for household-closed Type II), `io.linkages`, `io.network-stats` (Domar weights, Herfindahl concentration, APL, upstreamness/downstreamness), `io.price-model` (value-added `--dva` and tax-wedge `--dtax` cost-push duals in `leontief` or `ghosh` mode), `io.hypothetical-extraction` (Dietzenbacher-Lahr `complete`, `backward`, `forward`, or `partial` with `--share` and optional MRIO `--region`), and `io.sda` (two-polar `additive` or `multiplicative` structural decomposition taking `--base` and `--compare` instead of `--handle`) all produce serializable, plottable handles.[^src-io]
 
-Resolved open question — multipliers coverage: the counted leaf is `friedman io multipliers` (registered at `src/commands/io.jl` path `["io","multipliers"]`, in `generated/io.md`). `src/commands/multipliers.jl` is helpers-only — the legacy top-level `multipliers nardl` was folded into `estimate univariate nardl` at v1.0.0 (see the path-replacement map in `src/registry/families.jl` and the INVENTORY.md note "NO multipliers top-level"); there is no `generated/multipliers.md` and no separate leaf to count. The word "multipliers" in `estimate.md` output tables (`ardl_long_run_coefficients`, `nardl_*`) denotes tables of the NARDL/ARDL leaves, not leaves. No double-count.
+# Operations and options
 
-# Functions
-
-| Leaf | Purpose | Output tables |
-|---|---|---|
-| `friedman io leontief` | Demand-driven `A` and `L` | `technical_coefficients_a`, `leontief_inverse_l` |
-| `friedman io ghosh` | Supply-driven `B` and `G` | `allocation_coefficients_b`, `ghosh_inverse_g` |
-| `friedman io multipliers` | Output/income/employment multipliers, Type I & II | `io_multipliers` |
-| `friedman io linkages` | Backward/forward linkages + Rasmussen Ui/Uj indices | `linkages` |
-| `friedman io key-sectors` | Rasmussen quadrant classification only | `key_sectors` |
-| `friedman io sda` | Structural decomposition of change between two periods | `structural_decomposition` |
-| `friedman io extract` | Hypothetical extraction: output loss from removing sectors | `hypothetical_extraction_loss`, `hypothetical_extraction_summary` |
-| `friedman io footprint` | Consumption-based footprint of a satellite account | `footprint`, `footprint_by_sector` (+ `regional_footprint`, `intensities_s`, `emission_multipliers`) |
-| `friedman io price` | Leontief cost-push (or Ghosh dual) price model | `price_model` |
-| `friedman io impact` | Final-demand scenario through `L` | `impact_summary`, `impact_by_sector` |
-| `friedman io network-stats` | Domar weights, Herfindahl, APL, degrees, up/down-streamness | `network_stats_summary`, `network_stats_sectors` |
-
-Leaf-specific options (beyond the shared input set and `--format`/`--output`):
-
-| Leaf | Option | Default | Description |
-|---|---|---|---|
-| `leontief` | `--matrix` | `L` | `L` (inverse) / `A` (technical coefs) / `both` |
-| `ghosh` | `--matrix` | `G` | `G` (inverse) / `B` (allocation coefs) / `both` |
-| `multipliers` | `--kind` | `output` | `output` (column sums of `L`) / `income` (VA-weighted) / `employment` (jobs-weighted; needs account) |
-| `multipliers` | `--type` | `I` | Type I (open) / Type II (household-closed) |
-| `linkages` | `--forward` | `ghosh` | Forward basis: `ghosh` (row sums of `G`) / `leontief` |
-| `key-sectors` | `--forward` | `ghosh` | Same basis; quadrant counts on stderr |
-| `sda` | `--data2` | `""` | Second-period table (default: same as `--data`) |
-| `sda` | `--method` | `additive` | `additive` (exact, zero residual) / `multiplicative` |
-| `sda` | `--factors` | `""` | Comma-separated SDA factors (kebab); omit for legacy `L_effect`/`Y_effect` |
-| `sda` | `--on` | `output` | `output` or satellite account name (emission SDA: intensity/technology/final_demand) |
-| `sda` | `--plot` / `--plot-save` | off | Browser plot / save HTML |
-| `extract` | `--sectors-extract` | `""` (required) | Sector names or 1-based indices, comma-separated |
-| `extract` | `--mode` | `complete` | `complete\|backward\|forward\|partial` |
-| `extract` | `--share` | `1.0` | Partial extraction share in (0, 1] |
-| `extract` | `--region` | `""` | Extract a whole MRIO region block |
-| `extract` | `--plot` / `--plot-save` | off | Browser plot / save HTML |
-| `footprint` | `--account` | `""` | Satellite account (default: first available, e.g. CO2) |
-| `footprint` | `--by` | `sector` | `sector` / `region` (MRIO production vs consumption) |
-| `footprint` | `--detail` (flag) | off | Also emit intensities `S` and emission multipliers `M = SL` |
-| `price` | `--dva` / `--dtax` | `""` | VA-coef / production-tax shocks: comma list or `sector=value` |
-| `price` | `--mode` | `leontief` | `leontief` (cost-push dual) / `ghosh` (descriptive dual) |
-| `price` | `--parser` / `--plot` / `--plot-save` | `csv` / off | MRIO parser / browser plot / save HTML |
-| `impact` | `--dy` | `""` (required) | Final-demand change: comma list or `sector=value` |
-| `impact` | `--kind` | `output` | `output\|va\|income\|employment\|<satellite>` |
-| `impact` | `--type` | `I` | Type I (open) / Type II (household-closed) |
-| `impact` | `--parser` / `--plot` / `--plot-save` | `csv` / off | MRIO parser / browser plot / save HTML |
-| `network-stats` | `--parser` / `--plot` / `--plot-save` | `csv` / off | MRIO parser / browser plot / save HTML |
+| Operation (`op.id`) | CLI command | Key flags (defaults, choices, bounds) | Handle / Plot |
+| :--- | :--- | :--- | :--- |
+| [io.leontief](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/io.jl) | `frdc io leontief` | `--handle` (REQ, `IOData`), `--check-productive` (`true`) | Non-serializable `LeontiefModel` (no `--save`); plot |
+| [io.ghosh](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/io.jl) | `frdc io ghosh` | `--handle` (REQ, `IOData`), `--check-productive` (`true`) | Non-serializable `GhoshModel` (no `--save`); no plot |
+| [io.direct-coefficients](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/io.jl) | `frdc io direct-coefficients` | `--handle` (REQ, `IOData`), `--side` (`technical`; `technical`/`allocation`) | Table only; no plot |
+| [io.multipliers](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/io.jl) | `frdc io multipliers` | `--handle` (REQ, `IOData`), `--kind` (`output`; `output`/`income`/`employment`), `--closed` (`false`) | Produces handle; plot |
+| [io.linkages](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/io.jl) | `frdc io linkages` | `--handle` (REQ, `IOData`), `--forward` (`ghosh`; `ghosh`/`leontief`) | Produces handle; plot |
+| [io.key-sectors](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/io.jl) | `frdc io key-sectors` | `--handle` (REQ, `IOData`), `--forward` (`ghosh`; `ghosh`/`leontief`) | Table only; no plot |
+| [io.network-stats](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/io.jl) | `frdc io network-stats` | `--handle` (REQ, `IOData`) | Produces handle; plot |
+| [io.price-model](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/io.jl) | `frdc io price-model` | `--handle` (REQ, `IOData`), `--dva` (JSON), `--dtax` (JSON), `--mode` (`leontief`; `leontief`/`ghosh`), `--check-productive` (`true`) | Produces handle; plot |
+| [io.hypothetical-extraction](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/io.jl) | `frdc io hypothetical-extraction` | `--handle` (REQ, `IOData`), `--sectors`, `--mode` (`complete`; `complete`/`backward`/`forward`/`partial`), `--share` (`1`, `(0,1]`), `--region`, `--check-productive` (`true`) | Produces handle; plot |
+| [io.sda](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/io.jl) | `frdc io sda` | `--base` (REQ, `IOData`), `--compare` (REQ, `IOData`), `--method` (`additive`; `additive`/`multiplicative`), `--factors` (`technology`/`final_demand`/`fd_level`/`fd_mix`/`fd_destination`/`intensity`), `--on` (`output`) | Produces handle; plot |
 
 # Examples
 
 ```bash
-friedman io leontief --matrix both
-friedman io ghosh --matrix both
-friedman io multipliers --kind output --type I
-friedman io multipliers --kind employment
-friedman io linkages --forward leontief
-friedman io key-sectors
-friedman io sda --on CO2
-friedman io extract --sectors-extract Manufacturing --mode partial --share 0.5
-friedman io footprint --account CO2 --detail
-friedman io price --dva 0.1,0
-friedman io impact --dy 10,0
-friedman io network-stats
+# Leontief & Ghosh inverses (omit --save: LeontiefModel/GhoshModel are non-serializable)
+frdc io leontief --handle :wiot
+frdc io direct-coefficients --handle :wiot --side allocation
+
+# Output multipliers, Rasmussen key sectors, and value-added price pass-through on BEA 2022
+frdc io multipliers --handle :bea_io_2022 --kind output --save bea_mult.jld2
+frdc io key-sectors --handle :bea_io_2022 --forward ghosh
+frdc io price-model --handle :wiot --dva '{"Agriculture":0.1}' --mode leontief
+
+# Two-polar additive SDA of CO2 emissions between US BEA 2017 and 2022
+frdc io sda --base :bea_io_2017 --compare :bea_io_2022 --method additive --on CO2 --save sda_co2.jld2
 ```
 
 # See also
 
-* [Tables and Sources](tables.md) - load and balance the tables these leaves read
-* [Networks and Trade](networks.md) - nonlinear Baqaee-Farhi and MRIO trade leaves
+* [IO Table Builders, RAS/GRAS Balancing, Aggregation, Environmental Footprints, and GVC Export Decomposition](mrio-environmental.md) - building `IOData`, balancing tables, demand shocks, and MRIO GVC metrics.
+* [Baqaee-Farhi Nonlinear Production Networks, Domar Weights, Hulten Theorem, and Misallocation Wedges](production-networks.md) - nested-CES generalization when substitution elasticities differ from Leontief zero.
+* [Handles and Reproducibility](../infrastructure/handles-reproducibility.md) - JLD2 serialization rules and `data/not-serializable` exclusions.
+* [DAGs and Sweeps](../infrastructure/dag-sweeps.md) - passing non-serializable intermediates via `$step` in `frdc run`.
+
+[^src-io]: Friedman-cli src/pillars/io.jl source
+[^src-jld2]: Friedman-cli src/storage/jld2_store.jl source
+[^doc-footguns]: Friedman-cli footguns and automated recovery guide
+[^doc-recipes]: Friedman-cli canonical agent recipes

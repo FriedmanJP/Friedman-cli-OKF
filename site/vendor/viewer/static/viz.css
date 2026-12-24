@@ -129,8 +129,6 @@ dl.frontmatter a { color: #2563eb; word-break: break-all; }
 }
 .badge.status-stable { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
 .badge.status-draft { background: #fefce8; color: #a16207; border-color: #fde68a; }
-/* FriedmanJP/Friedman-cli-OKF: this bundle uses status "approved". */
-.badge.status-approved { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
 .badge.status-deprecated { background: #f1f5f9; color: #64748b; border-color: #cbd5e1; text-decoration: line-through; }
 .badge.trust-unverified { background: #f1f5f9; color: #64748b; border-color: #cbd5e1; }
 .badge.trust-machine-confirmed { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
@@ -175,6 +173,10 @@ hr { border: none; border-top: 1px solid #e2e8f0; margin: 14px 0; }
 }
 #detail-body a.internal { color: #2563eb; cursor: pointer; }
 #detail-body a.external { color: #2563eb; }
+/* FriedmanJP/Friedman-cli-OKF: inline OKF v0.3 footnote badge. */
+#detail-body sup.fn-ref { font-size: 10px; margin-left: 2px; color: #64748b; }
+#detail-body sup.fn-ref a { color: #64748b; text-decoration: none; }
+#detail-body sup.fn-ref a:hover { color: #2563eb; text-decoration: underline; }
 
 #detail-backlinks { margin-top: 18px; }
 #detail-backlinks h2 { font-size: 13px; color: #64748b; margin-bottom: 6px; }

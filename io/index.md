@@ -1,7 +1,5 @@
-# Input-Output Analysis
+# Input-Output Economics
 
-Leontief demand-driven and Ghosh supply-driven models, multipliers, linkages, SDA, extraction, footprints, price and impact scenarios, MRIO trade accounting, Baqaee-Farhi nonlinear production networks, and MRIO downloaders — the 27 `friedman io` leaves (default table: the bundled `:wiot` Miller & Blair 2-sector example).
-
-* [Tables and Sources](tables.md) - Catalog, download, load, aggregate, and balance IO tables (5 leaves).
-* [Classical IO](classical.md) - Leontief/Ghosh inverses, multipliers, linkages, key sectors, SDA, extraction, footprints, price, impact, network stats (11 leaves).
-* [Networks and Trade](networks.md) - Baqaee-Farhi scalar and `bf` standard-form leaves, bilateral trade, KWW export decomposition, vertical specialization (11 leaves).
+* [Leontief and Ghosh Models, Price Dual, Multipliers, Linkages, Extraction, and Structural Decomposition](classical.md) - Classical demand-driven Leontief and supply-driven Ghosh models, direct coefficients, Type I/II multipliers, Rasmussen linkages, key-sector classification, price pass-through, network stats, hypothetical extraction, and two-polar SDA.
+* [IO Table Builders, RAS/GRAS Balancing, Aggregation, Environmental Footprints, and GVC Export Decomposition](mrio-environmental.md) - Constructing, aggregating, and RAS/GRAS-balancing IOData and MRIO tables, computing demand-shock impacts and environmental satellite footprints, and decomposing MRIO exports via Koopman-Wang-Wei and Hummels-Ishii-Yi vertical specialization.
+* [Baqaee-Farhi Nonlinear Production Networks, Domar Weights, Hulten Theorem, and Misallocation Wedges](production-networks.md) - Nested-CES Baqaee-Farhi production network calibration, cost- and revenue-based Domar weights, Hulten first-order and second-order curvature/Hessians, exact nonlinear equilibria, shock-grid sweeps, Harberger misallocation, and wedge decompositions.

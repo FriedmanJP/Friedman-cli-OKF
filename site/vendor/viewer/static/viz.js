@@ -44,19 +44,6 @@
     opt.textContent = d;
     domainSelect.appendChild(opt);
   }
-  domainSelect.addEventListener("change", (e) => {
-    const t = e.target.value;
-    if (!t) {
-      cy.elements().removeClass("dim");
-      return;
-    }
-    cy.nodes().forEach((n) => {
-      n.toggleClass("dim", (n.data("domain") || "(root)") !== t);
-    });
-    cy.edges().forEach((edge) => {
-      edge.toggleClass("dim", edge.source().hasClass("dim") || edge.target().hasClass("dim"));
-    });
-  });
 
   // Build reverse-link index for backlinks
   const backlinks = {};
@@ -150,12 +137,16 @@
   });
 
   document.getElementById("reset").addEventListener("click", () => {
+    document.getElementById("search").value = "";
+    typeSelect.value = "";
+    domainSelect.value = "";
+    applyFilters();
     cy.fit(null, 30);
     clearSelection();
   });
 
   // FriedmanJP/Friedman-cli-OKF: search covers description and
-  // body text too (precomputed once), so function and method names match.
+  // body text too (precomputed once), and composes cleanly with type & domain filters.
   const searchIndex = {};
   for (const n of bundle.nodes) {
     const d = n.data;
@@ -165,40 +156,71 @@
       (bundle.bodies[d.id] || "")
     ).toLowerCase();
   }
-  document.getElementById("search").addEventListener("input", (e) => {
-    const q = e.target.value.trim().toLowerCase();
-    if (!q) {
-      cy.elements().removeClass("dim");
-      return;
-    }
-    cy.nodes().forEach((n) => {
-      n.toggleClass("dim", !searchIndex[n.id()].includes(q));
-    });
-    cy.edges().forEach((edge) => {
-      const src = edge.source();
-      const tgt = edge.target();
-      edge.toggleClass("dim", src.hasClass("dim") || tgt.hasClass("dim"));
-    });
-  });
 
-  document.getElementById("filter-type").addEventListener("change", (e) => {
-    const t = e.target.value;
-    if (!t) {
-      cy.elements().removeClass("dim");
-      return;
-    }
+  function applyFilters() {
+    const q = document.getElementById("search").value.trim().toLowerCase();
+    const t = typeSelect.value;
+    const dom = domainSelect.value;
     cy.nodes().forEach((n) => {
-      n.toggleClass("dim", n.data("type") !== t);
+      const matchQ = !q || searchIndex[n.id()].includes(q);
+      const matchT = !t || n.data("type") === t;
+      const matchD = !dom || (n.data("domain") || "(root)") === dom;
+      n.toggleClass("dim", !(matchQ && matchT && matchD));
     });
     cy.edges().forEach((edge) => {
       edge.toggleClass("dim", edge.source().hasClass("dim") || edge.target().hasClass("dim"));
     });
-  });
+  }
+
+  document.getElementById("search").addEventListener("input", applyFilters);
+  typeSelect.addEventListener("change", applyFilters);
+  domainSelect.addEventListener("change", applyFilters);
 
   function clearSelection() {
     cy.elements().unselect();
     document.getElementById("detail-empty").hidden = false;
     document.getElementById("detail-content").hidden = true;
+  }
+
+  // FriedmanJP/Friedman-cli-OKF: format OKF v0.3 [^source-id]
+  // footnotes cleanly for marked.js v12.
+  function renderBodyWithFootnotes(rawBody, sources) {
+    const sourceMap = {};
+    for (const s of sources || []) {
+      if (s && s.id) sourceMap[String(s.id)] = s;
+    }
+    const defs = {};
+    const cleanedLines = [];
+    let inFence = null;
+    for (const line of rawBody.split("\n")) {
+      const trimmed = line.trimStart();
+      if (!inFence && (trimmed.startsWith("```") || trimmed.startsWith("~~~"))) {
+        inFence = trimmed.slice(0, 3);
+        cleanedLines.push(line);
+        continue;
+      }
+      if (inFence) {
+        if (trimmed.startsWith(inFence)) inFence = null;
+        cleanedLines.push(line);
+        continue;
+      }
+      const m = line.match(/^\[\^([^\]\s]+)\]:\s*(.+)$/);
+      if (m) {
+        defs[m[1]] = m[2].trim();
+      } else {
+        cleanedLines.push(line);
+      }
+    }
+    let html = marked.parse(cleanedLines.join("\n"), { breaks: false, gfm: true });
+    html = html.replace(/\[\^([^\]\s]+)\]/g, (full, id) => {
+      const s = sourceMap[id];
+      const title = (s && s.title) || defs[id] || id;
+      if (s && s.resource && /^https?:\/\//.test(s.resource)) {
+        return `<sup class="fn-ref"><a href="${s.resource}" title="${title.replace(/"/g, "&quot;")}" target="_blank" rel="noopener">[${id}]</a></sup>`;
+      }
+      return `<sup class="fn-ref" title="${title.replace(/"/g, "&quot;")}">[${id}]</sup>`;
+    });
+    return html;
   }
 
   function showDetail(conceptId) {
@@ -247,7 +269,7 @@
       tagsEl.textContent = "—";
     }
 
-    // v0.2 signal badges: status, trust tier, staleness.
+    // OKF v0.3 signal badges: status, trust tier, staleness.
     const badgesEl = document.getElementById("detail-badges");
     badgesEl.innerHTML = "";
     const status = data.status || "stable";
@@ -299,9 +321,8 @@
     }
 
     const body = bundle.bodies[conceptId] || "";
-    const html = marked.parse(body, { breaks: false, gfm: true });
     const bodyEl = document.getElementById("detail-body");
-    bodyEl.innerHTML = html;
+    bodyEl.innerHTML = renderBodyWithFootnotes(body, sources);
     rewriteInternalLinks(bodyEl, conceptId);
 
     // FriedmanJP/Friedman-cli-OKF: view-source link to the
@@ -356,33 +377,34 @@
     return event.at ? `${event.by} · ${event.at}` : String(event.by);
   }
 
-  // FriedmanJP/Friedman-cli-OKF: resolve a body href against the
-  // current concept's directory (supports bundle-rooted /x.md and relative
-  // x.md / ../x.md links, with optional #fragments).
-  function resolveConceptHref(href, conceptId) {
-    if (!href || /^(?:[a-z]+:)?\/\//i.test(href) || href.startsWith("#")) return null;
-    const path = href.split("#", 1)[0].split("?", 1)[0];
-    if (!path.endsWith(".md")) return null;
-    let full;
-    if (path.startsWith("/")) {
-      full = path.slice(1, -3);
-    } else {
-      const dir = conceptId.includes("/") ? conceptId.slice(0, conceptId.lastIndexOf("/")) : "";
-      full = (dir ? dir + "/" : "") + path.slice(0, -3);
+  // Resolve a link target to a concept id (OKF v0.3 §6): a leading "/" is the
+  // bundle root; any other target is relative to the linking concept.
+  function resolveTarget(href, fromId) {
+    let path = href.split("#")[0].split("?")[0];
+    if (!path.endsWith(".md") || /^[a-z][a-z0-9+.-]*:/i.test(path)) return null;
+    try {
+      path = decodeURIComponent(path);
+    } catch (e) {
+      return null;
     }
-    const parts = [];
-    for (const seg of full.split("/")) {
+    const parts = path.startsWith("/") ? [] : fromId.split("/").slice(0, -1);
+    for (const seg of path.split("/")) {
       if (seg === "" || seg === ".") continue;
-      if (seg === "..") parts.pop();
-      else parts.push(seg);
+      if (seg === "..") {
+        if (!parts.length) return null;
+        parts.pop();
+      } else {
+        parts.push(seg);
+      }
     }
-    return parts.join("/");
+    return parts.join("/").slice(0, -3);
   }
 
-  function rewriteInternalLinks(root, conceptId) {
+  function rewriteInternalLinks(root, fromId) {
     root.querySelectorAll("a[href]").forEach((a) => {
       const href = a.getAttribute("href");
-      const target = resolveConceptHref(href, conceptId);
+      if (!href) return;
+      const target = resolveTarget(href, fromId);
       if (target && nodeIndex[target]) {
         a.className = "internal";
         a.setAttribute("href", "#/concept/" + target);
@@ -398,8 +420,9 @@
     });
   }
 
-  // Auto-show the first node (a dataset if available, else first concept)
+  // Auto-show the package overview if available, else dataset or first concept
   const initial =
+    bundle.nodes.find((n) => n.data.type === "Package") ||
     bundle.nodes.find((n) => n.data.type === "BigQuery Dataset") ||
     bundle.nodes[0];
   if (initial) showDetail(initial.data.id);

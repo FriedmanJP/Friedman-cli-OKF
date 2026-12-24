@@ -1,0 +1,62 @@
+---
+type: Feature
+title: "IO Table Builders, RAS/GRAS Balancing, Aggregation, Environmental Footprints, and GVC Export Decomposition"
+description: "Constructing, aggregating, and RAS/GRAS-balancing IOData and MRIO tables, computing demand-shock impacts and environmental satellite footprints, and decomposing MRIO exports via Koopman-Wang-Wei and Hummels-Ishii-Yi vertical specialization."
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/io.jl
+tags: [io, mrio, ras, gras, footprint, gvc, kww, vertical-specialization, wiod, bea]
+generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:20:00Z" }
+verified:
+  - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:47:22Z" }
+sources:
+  - id: src-io
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/io.jl
+    title: "Friedman-cli src/pillars/io.jl source"
+  - id: doc-datasets
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/reference/presets-and-datasets.md
+    title: "Friedman-cli presets and bundled datasets reference"
+---
+
+`frdc` ships three built-in `IOData` families (five dataset keys), each carrying both `CO2` and `employment` satellite extensions for immediate footprint and impact work without external downloads.[^doc-datasets] `:wiot` is a 2-sector Miller-Blair table (`Agriculture`, `Manufacturing`); `:bea_io` (default `2022`, also `:bea_io_2017` and `:bea_io_2022`) provides 15-sector US BEA industry-by-industry accounts (`Compensation`, `Net Production Taxes`, `Gross Operating Surplus`); and `:wiod_mrio` delivers a 5-region (`USA`, `CHN`, `EUR`, `JPN`, `ROW`) by 6-sector global MRIO table (`Labor`, `Capital` value-added categories, `<REGION>_<SECTOR>` labels).[^doc-datasets]
+
+To construct custom single- or multi-region tables, call `io.build` with `--flows` (`Z`) and `--final-demand` (`Y` or `f`) — plus optional `--value-added` or `--gross-output` (if both are omitted, gross output defaults to row sums of `Z + Y`) — or pass a single `--spec` JSON object, with `--check true` enforcing accounting balance identities.[^src-io] Rebalance updated tables via `io.balance` (`ras` for nonnegative flows or sign-preserving `gras`, `--tol 1e-10`, `--max-iter 1000`), and collapse regions or sectors conservatively via `io.aggregate` using `--region-map` and `--sector-map` JSON dictionaries. Demand shocks run through `io.impact` (accepting `--shock` as a length-`n` JSON array or `{sector: delta}` map, `--closed` for Type II, and `--fix` for mixed exogenous-output models).[^src-io]
+
+Environmental and global-value-chain accounting cover three dedicated ops: `io.footprint` attributes consumption-based satellite loads (`--extension CO2|employment`, `--by sector|region`); `io.export-decomp` computes the Koopman-Wang-Wei (2014) value-added export decomposition (DVA, RDV, FVA, PDC, VAX) for an MRIO `--region`; and `io.vertical-spec` returns Hummels-Ishii-Yi / KWW vertical specialization shares (VS, VS1, domestic content).[^src-io] All seven operations produce serializable `IOData` or result handles; `impact`, `footprint`, `export-decomp`, and `vertical-spec` also support headless `plot`.
+
+# Operations and options
+
+| Operation (`op.id`) | CLI command | Key flags (defaults, choices, bounds) | Handle / Plot |
+| :--- | :--- | :--- | :--- |
+| [io.build](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/io.jl) | `frdc io build` | `--flows`, `--final-demand`, `--value-added`, `--gross-output`, `--spec` (JSON), `--sectors`, `--regions`, `--fd-cats`, `--va-cats`, `--unit` (`''`), `--year`, `--source` (`''`), `--check` (`true`) | Produces `IOData`; no plot |
+| [io.aggregate](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/io.jl) | `frdc io aggregate` | `--handle` (REQ, `IOData`), `--region-map` (JSON), `--sector-map` (JSON) | Produces `IOData`; no plot |
+| [io.balance](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/io.jl) | `frdc io balance` | `--handle` (REQ, `IOData`), `--method` (`ras`; `ras`/`gras`), `--tol` (`1e-10`, `>0`), `--max-iter` (`1000`, `>=1`) | Produces `IOData`; no plot |
+| [io.footprint](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/io.jl) | `frdc io footprint` | `--handle` (REQ, `IOData`), `--extension` (REQ, e.g. `CO2`, `employment`), `--by` (`sector`; `sector`/`region`) | Produces handle; plot |
+| [io.impact](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/io.jl) | `frdc io impact` | `--handle` (REQ, `IOData`), `--shock` (REQ, JSON array or map), `--kind` (`output`), `--closed` (`false`), `--fix` (JSON map), `--check-productive` (`true`) | Produces handle; plot |
+| [io.export-decomp](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/io.jl) | `frdc io export-decomp` | `--handle` (REQ, `IOData`), `--region` (MRIO region name) | Produces handle; plot |
+| [io.vertical-spec](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/io.jl) | `frdc io vertical-spec` | `--handle` (REQ, `IOData`), `--region` (MRIO region name) | Produces handle; plot |
+
+# Examples
+
+```bash
+# Build and save a custom 2-sector IOData handle
+frdc io build --flows '[[10,4],[3,12]]' --final-demand '[20,25]' \
+  --sectors Ag,Mfg --unit MUSD --year 2025 --save custom_io.jld2
+
+# Regional CO2 footprints and US GVC export decomposition on global :wiod_mrio
+frdc io footprint --handle :wiod_mrio --extension CO2 --by region --save co2_reg.jld2
+frdc io export-decomp --handle :wiod_mrio --region USA --save kww_usa.jld2
+frdc io vertical-spec --handle :wiod_mrio --region CHN --save vs_chn.jld2
+
+# Final-demand Manufacturing shock impact on :wiot and GRAS rebalancing
+frdc io impact --handle :wiot --shock '{"Manufacturing":10.0}' --kind output --save imp.jld2
+frdc io balance --handle custom_io.jld2 --method gras --tol 1e-10 --save bal_io.jld2
+```
+
+# See also
+
+* [Leontief and Ghosh Models, Price Dual, Multipliers, Linkages, Extraction, and Structural Decomposition](classical.md) - demand/supply inverses, linkages, extraction, and SDA.
+* [Baqaee-Farhi Nonlinear Production Networks, Domar Weights, Hulten Theorem, and Misallocation Wedges](production-networks.md) - calibrating `ProductionNetwork` handles from `IOData`.
+* [Data I/O](../data/io.md) - loading `:wiot`, `:bea_io`, and `:wiod_mrio` via `data.example`.
+* [Reporting and Plotting](../infrastructure/reporting-plotting.md) - exporting footprint and KWW decomposition tables/charts.
+
+[^src-io]: Friedman-cli src/pillars/io.jl source
+[^doc-datasets]: Friedman-cli presets and bundled datasets reference

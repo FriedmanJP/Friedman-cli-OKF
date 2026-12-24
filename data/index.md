@@ -1,7 +1,9 @@
-# Data Management
+# Data Architecture
 
-Typed data handles (stems), bundled example datasets, CSV import/export, inspection, cleaning, FRED transforms, filtering, validation, and DGP simulation with population truth — the 34 `friedman data` leaves.
-
-* [Handles and Examples](handles.md) - List, load, import, and export typed datasets (4 leaves).
-* [Inspect, Clean, Transform](clean.md) - Describe, diagnose, fix, dropna, keeprows, balance, transform, filter, validate (9 leaves).
-* [Simulation (DGPs)](simulate.md) - `data simulate` DGPs from VAR to DSGE/HA/OLG/CT with known truth (21 leaves).
+* [Dataset Loading, Export, Simulation, and Analytic Truths](io.md) - Typed tabular and JLD2 ingestion, RFC-4180 export, offline loading of twenty-three bundled benchmark datasets, deterministic simulation across thirty-six DGPs, and eight closed-form analytical truth oracles.
+* [Container Inspection, Validation, Filtering, and Feature Engineering](wrangling.md) - Descriptive profiling, finiteness diagnostics, remediation, declarative row and variable subsetting, dummy and polynomial expansion, quantile binning, and cross-sectional weights and labels.
+* [Stationarity Codes, Reversible Transforms, and Rolling Operators](transforms.md) - FRED stationarity transformation codes, composable and invertible DataTransform pipelines, calendar-safe lag, lead, difference, growth, cumulation, and ratio operators, and rolling-window statistics.
+* [Mixed-Frequency Aggregation, Disaggregation, and Ragged-Edge Alignment](frequency.md) - Calendar aggregation, Denton, Chow-Lin, Fernandez, and Litterman temporal disaggregation, multi-series calendar alignment, ragged-edge diagnostics and trimming, balanced-core extraction, and horizon padding.
+* [Longitudinal Panel Balancing, Projections, Collapse, and Event-Time Builders](panel-ops.md) - Panel and time-series balancing via DFM Kalman smoothing or alignment, within/between/FOD projections, Mundlak means, multi-axis collapse, entity-safe shifts, slicing, and staggered event-study builders.
+* [Outlier Diagnostics, Winsorization, Trimming, and Automated Cleaning](outliers.md) - IQR, MAD, and z-score outlier detection, four-action automated remediation, weighted quantile winsorization, and NaN or row-drop trimming across time-series, panel, and cross-sectional containers.
+* [Missing-Data Diagnostics, Single Imputation, and Rubin Multiple Imputation](missing.md) - Missingness pattern diagnostics, Little's MCAR EM test, twenty-seven single-imputation algorithms, nine Rubin-compatible multiple-imputation generators, Barnard-Rubin pooling, and pooled multivariate Wald D1 testing.

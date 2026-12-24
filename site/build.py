@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build the static OKF viewer site for this bundle.
+"""Build the static OKF v0.3 viewer site for this bundle.
 
-Stages the bundle markdown (excluding repo scaffolding such as README.md,
-scripts/, and this site/ directory) and runs the vendored OKF
+Stages the bundle files (excluding repo scaffolding such as README.md,
+scripts/, and this site/ directory) and runs the vendored OKF v0.3
 `generate_visualization` over it, writing a self-contained index.html.
 
 Usage:
@@ -27,19 +27,19 @@ from viewer.generator import generate_visualization  # noqa: E402
 BUNDLE_NAME = "Friedman-cli OKF"
 REPO_URL = "https://github.com/FriedmanJP/Friedman-cli-OKF/blob/main/"
 
-# Top-level *.md files that are part of the OKF bundle (index.md files are
-# skipped by the generator; README.md is repo scaffolding, not a concept;
-# log.md stays in the bundle but out of the viewer, where it is an
-# untagged orphan node).
-ROOT_MD = ("index.md", "overview.md")
+# Top-level files that belong to the OKF v0.3 bundle (index.md and log.md are
+# reserved files skipped by the viewer generator; README.md is repo scaffolding).
+ROOT_FILES = ("index.md", "log.md", "overview.md", "LICENSE")
 
 
 def stage_bundle(dest: Path) -> None:
     if dest.exists():
         shutil.rmtree(dest)
     dest.mkdir(parents=True)
-    for name in ROOT_MD:
-        shutil.copy2(REPO_ROOT / name, dest / name)
+    for name in ROOT_FILES:
+        src = REPO_ROOT / name
+        if src.is_file():
+            shutil.copy2(src, dest / name)
     for child in sorted(REPO_ROOT.iterdir()):
         if not child.is_dir() or child.name.startswith("."):
             continue
@@ -63,8 +63,6 @@ def main() -> int:
         stats = generate_visualization(
             stage, out_path, bundle_name=BUNDLE_NAME, repo_url=REPO_URL
         )
-    # The deployed page is served from a subpath; keep a .nojekyll marker
-    # so GitHub Pages serves the directory listing-free build as-is.
     (out_dir / ".nojekyll").touch()
     print(
         f"site: {stats['concepts']} concepts, {stats['edges']} edges, "

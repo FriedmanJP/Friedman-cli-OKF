@@ -1,0 +1,91 @@
+---
+type: Feature
+title: "Static, Dynamic, Generalized, Quantile, and Structural Factor Models and FAVAR"
+description: "Large-panel dimension reduction via static PCA, Kalman-EM DFMs, spectral/one-sided/cointegrated/time-varying GDFMs, quantile factor models, FAVAR/QFAVAR, structural DFMs, and four factor-count selection criteria."
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_factor_select.jl
+tags: [factors, dfm, gdfm, qfm, favar, qfavar, structural-dfm, selection, multivariate]
+generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:20:00Z" }
+verified:
+  - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:47:07Z" }
+sources:
+  - id: src-mv-factors
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_factor_select.jl
+    title: "Friedman-cli factor models and selection pillar"
+  - id: doc-ops-index
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/reference/ops-index.md
+    title: "Friedman-cli operations index"
+  - id: doc-presets-datasets
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/reference/presets-and-datasets.md
+    title: "Friedman-cli presets and datasets reference"
+---
+
+High-dimensional macroeconomic panels such as `:fred_md` and `:fred_qd` exceed the parameter budget of unrestricted VARs, so `frdc` provides 11 factor-model estimation commands paired with 4 information-criterion selection operations in a single pillar.[^src-mv-factors][^doc-presets-datasets] Every estimator accepts `--data`, optional `--cols`/`--frequency`/`--date-col` selectors, produces a persistable JLD2 v2 handle, and supports plotting, whereas the four `select.*` operations emit selection tables without creating a model handle (`produces_handle=false`, `supports_plot=false`).[^src-mv-factors]
+
+Choose the factor architecture that matches panel dynamics, stationarity, and tail focus:
+
+- **Static and state-space DFMs**: Run `select.factors` (Bai-Ng IC, Ahn-Horenstein ER/GR, or Onatski ED) before `estimate.multivariate.factors` (PCA, with optional JSON `--blocks` structure), or use `select.dynamic-factors` to jointly pick factor count `r` and VAR lag `p` before `estimate.multivariate.dynamic-factors` (`two_step` PCA or Kalman `em`, toggling `--diagonal-idio`).[^src-mv-factors]
+- **Generalized and structural DFMs (infinite-dimensional moving-average loadings)**: Run `select.gdfm-factors` (`hallin_liska`, `onatski`, `bai_ng`, `amengual_watson`, or `eigenvalue_ratio`) to choose dynamic factor count `q`. Estimate two-sided spectral GDFM via `estimate.multivariate.gdfm`, causal one-sided block-VAR FHLZ (2015/2017) via `estimate.multivariate.gdfm-fhlz`, cointegrated `I(1)` common trends via `estimate.multivariate.gdfm-i1` (`--trend`, `--identification`, `--n-permanent`), locally stationary evolving loadings via `estimate.multivariate.tv-gdfm`, or structurally identified DFMs via `estimate.multivariate.structural-dfm` (accepting either `--data` or an existing `GeneralizedDynamicFactorModel` via `--handle`, `--method fglr|fhlz`, and `--dynamic-factors auto` or integer).[^src-mv-factors]
+- **Quantile and panel-quantile factor models**: Select quantile rank via `select.qfm-factors` (rank minimization and IC1-IC3), estimate single-`--tau` or multi-quantile `--taus` grids via `estimate.multivariate.qfm` (`iqr` or `smoothed_iqr`, with `--factors auto` supported), or include interactive fixed effects in longitudinal panels via `estimate.multivariate.panel-qfm` (`--id-col`, `--time-col`, required `--dep-var` and `--regressors`).[^src-mv-factors]
+- **Factor-Augmented VARs**: Combine large-panel latent factors with observed policy/key indicators (`--key-data` or `--key-vars`, defaulting to the last column) in `estimate.multivariate.favar` (`two_step` with optional `--slow-indices` rotation, or `bayesian` Gibbs with `--n-draws`/`--burnin`) and its tail-sensitive counterpart `estimate.multivariate.qfavar` (`two_step` or Variational Bayes `vb`).[^src-mv-factors]
+
+In empirical workflows, transform non-stationary panels before static PCA, DFM, or FAVAR estimation using [FRED tcodes and data transforms](../data/transforms.md) (or model `I(1)` cointegrated panels directly with `estimate.multivariate.gdfm-i1`).[^doc-ops-index] For `gdfm` and `gdfm-fhlz`, ragged-edge missing observations can be handled directly via `--allow-missing` EM imputation (`--em-max-iter`, `--em-tol`), while downstream `irf`, `fevd`, `hd`, and `forecast.run` commands accept `--space factor|panel` on FAVAR, QFAVAR, and structural DFM handles.[^src-mv-factors]
+
+# Operations and options
+
+All 11 `estimate.multivariate.*` operations accept data handles (`structural-dfm` also accepts a `GeneralizedDynamicFactorModel` `--handle`), produce persistable handles, and support plotting (`produces_handle=true`, `supports_plot=true`). All 4 `select.*` operations accept data handles and emit tables only (`produces_handle=false`, `supports_plot=false`). Required flags are marked with `*`.
+
+| Operation | CLI command | Key `--kebab-case` flags (type, default, choices/bounds) | Role (H-/H+/P) |
+|---|---|---|---|
+| [estimate.multivariate.dynamic-factors](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_factor_select.jl) | `frdc estimate multivariate dynamic-factors` | `--data`* (handle); `--cols` (array_string); `--frequency` (symbol, `quarterly`); `--date-col` (string); `--factors` (int, `2`, `>=1`); `--lags` (int, `1`, `>=1`); `--method` (symbol, `two_step`, `two_step\|em`); `--standardize` (bool, `true`); `--max-iter` (int, `100`, `>=1`); `--tol` (float, `1e-06`, `>0`); `--diagonal-idio` (bool, `true`) | Accepts data, produces handle, plottable |
+| [estimate.multivariate.factors](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_factor_select.jl) | `frdc estimate multivariate factors` | `--data`* (handle); `--cols` (array_string); `--frequency` (symbol, `quarterly`); `--date-col` (string); `--factors` (int, `2`, `>=1`); `--standardize` (bool, `true`); `--blocks` (json) | Accepts data, produces handle, plottable |
+| [estimate.multivariate.favar](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_factor_select.jl) | `frdc estimate multivariate favar` | `--data`* (handle); `--cols` (array_string); `--frequency` (symbol, `quarterly`); `--date-col` (string); `--key-data` (handle); `--key-vars` (array_string); `--factors` (int, `2`, `>=1`); `--lags` (int, `2`, `>=1`); `--method` (symbol, `two_step`, `two_step\|bayesian`); `--slow-indices` (array_int); `--n-draws` (int, `5000`, `>=1`); `--burnin` (int, `1000`, `>=0`) | Accepts data, produces handle, plottable |
+| [estimate.multivariate.gdfm](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_factor_select.jl) | `frdc estimate multivariate gdfm` | `--data`* (handle); `--cols` (array_string); `--frequency` (symbol, `quarterly`); `--date-col` (string); `--dynamic-factors` (int, `2`, `>=1`); `--static-factors` (int, `0`, `>=0`); `--standardize` (bool, `true`); `--bandwidth` (int, `0`, `>=0`); `--kernel` (symbol, `bartlett`, `bartlett\|parzen\|tukey`); `--allow-missing` (bool, `false`); `--em-max-iter` (int, `50`, `>=1`); `--em-tol` (float, `0.0001`, `>0`); `--n-lags-proj` (int, `0`, `>=0`) | Accepts data, produces handle, plottable |
+| [estimate.multivariate.gdfm-fhlz](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_factor_select.jl) | `frdc estimate multivariate gdfm-fhlz` | `--data`* (handle); `--cols` (array_string); `--frequency` (symbol, `quarterly`); `--date-col` (string); `--dynamic-factors` (int, `2`, `>=1`); `--bandwidth` (int, `0`, `>=0`); `--kernel` (symbol, `bartlett`, `bartlett\|parzen\|tukey`); `--max-lags` (int, `5`, `>=1`); `--lag-criterion` (symbol, `bic`, `bic\|aic`); `--n-perm` (int, `30`, `>=1`); `--irf-horizon` (int, `40`, `>=1`); `--standardize` (bool, `true`); `--allow-missing` (bool, `false`); `--em-max-iter` (int, `50`, `>=1`); `--em-tol` (float, `0.0001`, `>0`) | Accepts data, produces handle, plottable |
+| [estimate.multivariate.gdfm-i1](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_factor_select.jl) | `frdc estimate multivariate gdfm-i1` | `--data`* (handle); `--cols` (array_string); `--frequency` (symbol, `quarterly`); `--date-col` (string); `--dynamic-factors` (int, `2`, `>=1`); `--max-lags` (int, `4`, `>=1`); `--n-perm` (int, `25`, `>=1`); `--bandwidth` (int, `0`, `>=0`); `--kernel` (symbol, `bartlett`, `bartlett\|parzen\|tukey`); `--trend` (symbol, `constant`, `none\|constant\|linear`); `--irf-horizon` (int, `40`, `>=1`); `--identification` (symbol, `permanent_transitory`); `--n-permanent` (int, `>=1`); `--order` (array_int); `--target-vars` (array_string); `--max-draws` (int, `1000`, `>=1`); `--lag-criterion` (symbol, `bic`, `bic\|aic`); `--standardize` (bool, `true`); `--shock-names` (array_string) | Accepts data, produces handle, plottable |
+| [estimate.multivariate.panel-qfm](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_factor_select.jl) | `frdc estimate multivariate panel-qfm` | `--data`* (handle); `--id-col` (string); `--time-col` (string); `--cols` (array_string); `--dep-var`* (string); `--regressors`* (array_string); `--factors` (string, `'1'`); `--tau` (float, `0.5`, `>0`, `<1`) | Accepts panel data, produces handle, plottable |
+| [estimate.multivariate.qfavar](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_factor_select.jl) | `frdc estimate multivariate qfavar` | `--data`* (handle); `--cols` (array_string); `--frequency` (symbol, `quarterly`); `--date-col` (string); `--key-data` (handle); `--key-vars` (array_string); `--factors` (int, `2`, `>=1`); `--lags` (int, `2`, `>=1`); `--taus` (array_float, `[0.1, 0.5, 0.9]`); `--method` (symbol, `two_step`, `two_step\|vb`); `--standardize` (bool, `true`); `--cov-type` (symbol, `none`, `none\|asymptotic\|bootstrap`); `--vb-maxiter` (int, `100`, `>=1`); `--vb-tol` (float, `0.0001`, `>0`); `--n-draws` (int, `200`, `>=1`) | Accepts data, produces handle, plottable |
+| [estimate.multivariate.qfm](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_factor_select.jl) | `frdc estimate multivariate qfm` | `--data`* (handle); `--cols` (array_string); `--frequency` (symbol, `quarterly`); `--date-col` (string); `--factors` (string, `'2'`); `--tau` (float, `0.5`, `>0`, `<1`); `--taus` (array_float); `--max-factors` (int, `>=1`); `--criterion` (symbol, `rank`, `rank\|ic1\|ic2\|ic3`); `--standardize` (bool, `false`); `--robust-scale` (bool, `true`); `--init` (symbol, `pca`, `pca\|quantile_svd\|random`); `--n-starts` (int, `3`, `>=1`); `--max-iter` (int, `200`, `>=1`); `--tol` (float, `1e-07`, `>0`); `--method` (symbol, `iqr`, `iqr\|smoothed_iqr`); `--kernel` (symbol, `gaussian`, `gaussian\|logistic\|epanechnikov`); `--cov-type` (symbol, `none`, `none\|asymptotic\|bootstrap`); `--n-boot` (int, `100`, `>=1`) | Accepts data, produces handle, plottable |
+| [estimate.multivariate.structural-dfm](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_factor_select.jl) | `frdc estimate multivariate structural-dfm` | `--handle` (handle); `--data` (handle); `--cols` (array_string); `--frequency` (symbol, `quarterly`); `--date-col` (string); `--dynamic-factors` (string, `'2'`); `--q-method` (symbol, `hallin_liska`, `hallin_liska\|bai_ng\|amengual_watson`); `--q-max` (int, `8`, `>=1`); `--identification` (symbol, `cholesky`); `--lags` (string, `'auto'`); `--max-lags` (int, `>=1`); `--check-stability` (bool, `true`); `--horizons` (int, `40`, `>=1`); `--static-factors` (int, `0`, `>=0`); `--method` (symbol, `fglr`, `fglr\|fhlz`); `--n-perm` (int, `30`, `>=1`); `--order` (array_int); `--units` (symbol, `raw`, `raw\|standardized`); `--max-draws` (int, `1000`, `>=1`); `--target-vars` (array_string); `--standardize` (bool, `true`); `--bandwidth` (int, `0`, `>=0`); `--kernel` (symbol, `bartlett`, `bartlett\|parzen\|tukey`); `--shock-names` (array_string) | Accepts data/GDFM handle, produces handle, plottable |
+| [estimate.multivariate.tv-gdfm](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_factor_select.jl) | `frdc estimate multivariate tv-gdfm` | `--data`* (handle); `--cols` (array_string); `--frequency` (symbol, `quarterly`); `--date-col` (string); `--dynamic-factors` (int, `2`, `>=1`); `--time-bandwidth` (float, `0`, `>=0`); `--lag-bandwidth` (int, `0`, `>=0`); `--time-kernel` (symbol, `epanechnikov`, `epanechnikov\|gaussian\|uniform`); `--lag-kernel` (symbol, `bartlett`, `bartlett\|parzen\|tukey`); `--n-grid` (int, `25`, `>=1`); `--standardize` (bool, `true`) | Accepts data, produces handle, plottable |
+| [select.dynamic-factors](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_factor_select.jl) | `frdc select dynamic-factors` | `--data`* (handle); `--cols` (array_string); `--frequency` (symbol, `quarterly`); `--date-col` (string); `--max-factors` (int, `4`, `>=1`); `--max-lags` (int, `3`, `>=1`); `--standardize` (bool, `true`); `--method` (symbol, `two_step`, `two_step\|em`) | Accepts data, tabular only (no handle/plot) |
+| [select.factors](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_factor_select.jl) | `frdc select factors` | `--data`* (handle); `--cols` (array_string); `--frequency` (symbol, `quarterly`); `--date-col` (string); `--max-factors` (int, `8`, `>=1`); `--method` (symbol, `bai_ng`, `bai_ng\|ahn_horenstein\|onatski_ed`); `--standardize` (bool, `true`) | Accepts data, tabular only (no handle/plot) |
+| [select.gdfm-factors](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_factor_select.jl) | `frdc select gdfm-factors` | `--data`* (handle); `--cols` (array_string); `--frequency` (symbol, `quarterly`); `--date-col` (string); `--max-factors` (int, `>=1`); `--method` (symbol, `hallin_liska`, `hallin_liska\|onatski\|bai_ng\|amengual_watson\|eigenvalue_ratio`) | Accepts data, tabular only (no handle/plot) |
+| [select.qfm-factors](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_factor_select.jl) | `frdc select qfm-factors` | `--data`* (handle); `--cols` (array_string); `--frequency` (symbol, `quarterly`); `--date-col` (string); `--max-factors` (int, `6`, `>=1`); `--tau` (float, `0.5`, `>0`, `<1`); `--method` (symbol, `iqr`, `iqr\|smoothed_iqr`); `--threshold-scale` (float, `1`, `>0`); `--warn-boundary` (bool, `true`) | Accepts data, tabular only (no handle/plot) |
+
+All `--frequency` flags above accept `daily|weekly|monthly|quarterly|semiannual|yearly|mixed|other` (default `quarterly`).
+
+# Examples
+
+```bash
+# Static & dynamic factor selection followed by PCA, Kalman-EM DFM, and structural DFM
+frdc data simulate --dgp dynamic_factors --n-obs 200 --seed 7 --save dfm_data.jld2
+frdc select factors --data dfm_data.jld2 --max-factors 6 --method bai_ng
+frdc select dynamic-factors --data dfm_data.jld2 --max-factors 4 --max-lags 3 --method two_step
+frdc estimate multivariate factors --data dfm_data.jld2 --factors 2 --save fac.jld2
+frdc estimate multivariate dynamic-factors --data dfm_data.jld2 --factors 2 --lags 1 --method em --save dfm.jld2
+
+# GDFM factor selection and one-sided structural DFM
+frdc data simulate --dgp infinite_gdfm --n-obs 200 --seed 7 --save gdfm_data.jld2
+frdc select gdfm-factors --data gdfm_data.jld2 --method hallin_liska
+frdc estimate multivariate gdfm --data gdfm_data.jld2 --dynamic-factors 2 --save gdfm.jld2
+frdc estimate multivariate structural-dfm --handle gdfm.jld2 --method fglr --identification cholesky --horizons 20 --save sdfm.jld2
+
+# Quantile factors and two-step QFAVAR
+frdc data simulate --dgp quantile_factors --n-obs 200 --seed 7 --save qf_data.jld2
+frdc select qfm-factors --data qf_data.jld2 --tau 0.1 --max-factors 5
+frdc estimate multivariate qfm --data qf_data.jld2 --factors 2 --taus 0.1,0.5,0.9 --method iqr --save qfm.jld2
+frdc data simulate --dgp qfavar --n-obs 200 --seed 7 --save qfavar_data.jld2
+frdc estimate multivariate qfavar --data qfavar_data.jld2 --factors 2 --lags 1 --taus 0.1,0.5,0.9 --save qfavar.jld2
+```
+
+# See also
+
+* [Mixed-Frequency Nowcasting and Vintage News](nowcast.md) - Bańbura-Modugno `NowcastDFM` and GDFM nowcasting over ragged-edge panels.
+* [Impulse Responses, FEVD, and Forecasting](innovation-forecast.md) - Growth-at-Risk (`forecast.gar`) and factor/panel-space `irf`, `fevd`, and `hd`.
+* [Data Transforms](../data/transforms.md) - FRED `tcode` stationarity transformations before factor extraction.
+* [State-Space Models](../timeseries/statespace.md) - Kalman smoothing foundations underlying dynamic factor EM estimation.
+* [Panel Regressions](../regression/panel.md) - longitudinal modeling complementary to `estimate.multivariate.panel-qfm`.
+
+[^src-mv-factors]: Friedman-cli factor models and selection pillar
+[^doc-ops-index]: Friedman-cli operations index
+[^doc-presets-datasets]: Friedman-cli presets and datasets reference

@@ -1,34 +1,21 @@
 ---
-okf_version: "0.2"
+okf_version: "0.3"
+title: Friedman-cli
+description: "Operation, CLI flag, Envelope v2, MCP server, and DAG orchestration knowledge bundle for Friedman-cli (frdc) v2.1.0; use it to discover and invoke empirical and structural macroeconometric workflows."
+license: Apache-2.0
 ---
 
-# Friedman-cli — OKF knowledge bundle
+# Package overview
 
-An [OKF v0.2](https://github.com/GoogleCloudPlatform/open-knowledge-format)
-bundle describing the commands and feature areas of
-[Friedman-cli](https://github.com/FriedmanJP/Friedman-cli).
-Start at the package overview, then drill into a domain.
+* [Friedman-cli (frdc)](overview.md) - Agent-first econometric and structural-macro CLI/MCP runtime (frdc v2.1.0) over MacroEconometricModels.jl v2.2.0 with 461 operations, pure JLD2 v2 handles, SQLite+FTS5 discovery, FRDIPC v3 Overwatch pooling, and DAG orchestration.
 
-## Package overview
+# Domains
 
-* [Friedman-cli overview](overview.md) - What the CLI is, its feature map, and how to install it.
-
-## Domains
-
-* [Estimate](estimate/index.md) - Single- and multi-equation estimation: VAR, BVAR, VECM, SVAR, local projections, ARIMA, GMM, panel, count, volatility, and shrinkage estimators.
-* [Test](test/index.md) - Specification and hypothesis tests: unit roots, cointegration, structural breaks, residual diagnostics, and panel tests.
-* [Impulse](impulse/index.md) - Impulse responses, forecast-error variance decompositions, and historical decompositions.
-* [Forecast](forecast/index.md) - Forecasting, forecast evaluation and scenarios, model prediction, residuals, filtering, and nowcasting.
-* [Data](data/index.md) - Data management, DGP simulation, handles, and importing data into the CLI.
-* [Input-output](io/index.md) - Input-output analysis: Leontief/Ghosh models, multipliers, linkages, multiregional tables, and trade.
-* [DSGE](dsge/index.md) - DSGE modelling: solution, Bayesian estimation, continuous-time and heterogeneous-agent models, and OLG.
-* [Causal policy](causal-policy/index.md) - Causal inference and policy analysis: difference-in-differences, counterfactuals, optimal policy, and menus.
-* [Spectral filter](spectral-filter/index.md) - Spectral analysis and frequency-domain filtering.
-* [Infrastructure](infra/index.md) - Model handles, the MCP server, handle rendering, the REPL, and shell completions.
-* [Configuration](configuration/index.md) - Configuration files, the output envelope, global flags, dispatch, and the CLI engine.
-* [Installation & architecture](installation-architecture/index.md) - Installation, release layout, system architecture, and the test suite.
-
-## License
-
-This bundle is licensed under the [Apache License, Version 2.0](LICENSE),
-matching the upstream [open-knowledge-format](https://github.com/GoogleCloudPlatform/open-knowledge-format) project.
+* [Data Architecture](data/index.md) - Built-in and file-based dataset I/O, synthetic DGPs and analytic truths, wrangling and feature engineering, FRED tcodes and reversible transforms, mixed-frequency alignment, panel operators, outlier cleaning, and Rubin multiple imputation.
+* [Univariate Time Series](timeseries/index.md) - ARMA/ARIMA/SARIMA/ARFIMA estimation, ARDL/NARDL and MIDAS/cointegrating regressions, trend-cycle and X-13ARIMA-SEATS filters, spectral analysis, state-space smoothing, ARCH/GARCH/SV volatility, MGARCH, and regime-switching models.
+* [Multivariate Time Series](multivariate/index.md) - VAR/QVAR, BVAR/TVP-VAR/MF-VAR, Panel VAR and SVARMA, VECM/SVEC, economic and statistical SVAR identification, Local Projections, factor models and FAVAR, mixed-frequency nowcasting, IRF/FEVD/HD, forecasting, and Growth-at-Risk.
+* [Regression Econometrics](regression/index.md) - OLS/WLS and penalized regressions, IV/GMM/SMM/SUR/3SLS systems, quantile/robust/LDV/selection models, discrete choice and count models, panel estimators, staggered DiD/RDD causal inference, nonparametrics, and collinearity or influence diagnostics.
+* [Hypothesis Testing](teststat/index.md) - Classical and break-robust unit-root and bubble tests, cointegration and VECM restrictions, structural-break dating, first- and second-generation panel tests, residual diagnostics, IV/specification/pre-trend tests, and forecast or SVAR hypothesis tests.
+* [Structural Macroeconomics](structural/index.md) - Benchmark DSGE/HANK presets and zero-eval `@model`/`@block`/`@agent` DSL compilation, perturbation/global/OccBin/SSJ/HJB-KFE/OLG/RI solvers, Bayesian and moment estimation, heterogeneous-agent and sovereign-default diagnostics, and sequence-space policy counterfactuals.
+* [Input-Output Economics](io/index.md) - Classical Leontief and Ghosh models, price duals, multipliers, linkages, SDA, RAS/GRAS balancing, environmental footprints, GVC export decomposition, and Baqaee-Farhi nonlinear production networks.
+* [Runtime Infrastructure](infrastructure/index.md) - Long-only CLI grammar and Envelope v2 RFC 6902 self-healing, `FRDCACHE v3` and SQLite+FTS5 discovery, C99 Overwatch 3-lane worker pooling and async jobs, parallel DAG v2 and homotopy sweeps, zero-Julia MCP proxy, pure JLD2 v2 handles and manifests, math kernels, and tri-backend reporting or 309-type plotting.
