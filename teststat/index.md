@@ -1,6 +1,6 @@
 # Hypothesis Testing
 
-The `teststat` pillar (`109` operations across 7 concepts, plus `test.mcar` and `test.wald-mi` documented in [Missing Data and Multiple Imputation](../data/missing.md)) covers unit-root, cointegration, structural-break, panel, residual-diagnostic, specification/IV, forecast-comparison, and SVAR/QFM hypothesis tests in `frdc` v2.1.0.
+The `teststat` pillar (`109` operations across 7 concepts, plus `test.mcar` and `test.wald-mi` documented in [Missing Data and Multiple Imputation](../data/missing.md)) covers unit-root, cointegration, structural-break, panel, residual-diagnostic, specification/IV, forecast-comparison, and SVAR/QFM hypothesis tests in `frdc` v2.1.1.
 
 * [Classical, Break-Robust, Seasonal, Fourier, Long-Memory, and Bubble Unit-Root Tests](unit-root.md) - Univariate ADF, DF-GLS, ERS, Ng-Perron, PP, KPSS, Zivot-Andrews, two-break ADF, Lee-Strazicich LM, Fourier-ADF/KPSS, HEGY, GPH/Local Whittle, SADF/GSADF bubble, variance-ratio, unit-root battery, and VAR companion stability tests.
 * [Engle-Granger, Phillips-Ouliaris, Johansen, Bounds, Gregory-Hansen, and VECM Restriction Tests](cointegration.md) - Residual-based Engle-Granger, Phillips-Ouliaris, and Gregory-Hansen cointegration tests, Johansen trace/max-eigenvalue rank tests, PSS ARDL/NARDL bounds tests, cointegrating-regression stability tests, and VECM alpha/beta/weak-exogeneity LR tests.

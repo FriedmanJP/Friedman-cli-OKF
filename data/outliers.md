@@ -2,17 +2,17 @@
 type: Feature
 title: "Outlier Diagnostics, Winsorization, Trimming, and Automated Cleaning"
 description: "IQR, MAD, and z-score outlier detection, four-action automated remediation, weighted quantile winsorization, and NaN or row-drop trimming across time-series, panel, and cross-sectional containers."
-resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/data_imputation.jl
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/data_imputation.jl
 tags: [data, outliers, winsorize, trimming, cleaning, diagnostics]
 generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:20:00Z" }
 verified:
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:47:25Z" }
 sources:
   - id: src-data-imputation
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/data_imputation.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/data_imputation.jl
     title: "Friedman-cli src/pillars/data_imputation.jl source"
   - id: ref-ops-index
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/reference/ops-index.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/reference/ops-index.md
     title: "Friedman-cli Operation Index reference"
 ---
 
@@ -26,10 +26,10 @@ All four operations protect binary `{0, 1}` indicator columns by default (`--ski
 
 | Operation | CLI Command | Options (type, req/opt, default, choices/bounds) | Handle / Plot |
 |---|---|---|---|
-| [data.clean-outliers](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/data_imputation.jl) | `frdc data clean-outliers` | `--handle` (`handle`, req); `--method` (`symbol`, opt, `"iqr"`, `iqr`/`mad`/`zscore`); `--threshold` (`float`, opt, `10`, `> 0`); `--action` (`symbol`, opt, `"nan"`, `nan`/`clip`/`median`/`local_median`); `--window` (`int`, opt, `5`, `>= 1`); `--skip-binary` (`bool`, opt, `true`); `--by-group` (`bool`, opt, `false`); `--by-time` (`bool`, opt, `false`); `--vars` (`array_string`, opt); `--kind` (`string`, opt, `"timeseries"`, `timeseries`/`panel`/`cross-section`). | Accepts/produces handle; plot supported. |
-| [data.outliers](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/data_imputation.jl) | `frdc data outliers` | `--handle` (`handle`, req); `--method` (`symbol`, opt, `"iqr"`, `iqr`/`mad`/`zscore`); `--threshold` (`float`, opt, `10`, `> 0`); `--skip-binary` (`bool`, opt, `true`); `--by-group` (`bool`, opt, `false`); `--by-time` (`bool`, opt, `false`); `--vars` (`array_string`, opt); `--kind` (`string`, opt, `"timeseries"`, `timeseries`/`panel`/`cross-section`). Upstream: `detect_outliers`. | Accepts/produces handle; no plot. |
-| [data.trim](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/data_imputation.jl) | `frdc data trim` | `--handle` (`handle`, req); `--lower` (`float`, opt, `0.01`, `[0, 1)`); `--upper` (`float`, opt, `0.99`, `(0, 1]`, `lower < upper`); `--by-group` (`bool`, opt, `false`); `--by-time` (`bool`, opt, `false`); `--weights` (`array_float`, opt); `--skip-binary` (`bool`, opt, `true`); `--vars` (`array_string`, opt); `--drop-rows` (`bool`, opt, `false`); `--kind` (`string`, opt, `"timeseries"`, `timeseries`/`panel`/`cross-section`). | Accepts/produces handle; plot supported. |
-| [data.winsorize](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/data_imputation.jl) | `frdc data winsorize` | `--handle` (`handle`, req); `--lower` (`float`, opt, `0.01`, `[0, 1)`); `--upper` (`float`, opt, `0.99`, `(0, 1]`, `lower < upper`); `--by-group` (`bool`, opt, `false`); `--by-time` (`bool`, opt, `false`); `--weights` (`array_float`, opt); `--skip-binary` (`bool`, opt, `true`); `--vars` (`array_string`, opt); `--kind` (`string`, opt, `"timeseries"`, `timeseries`/`panel`/`cross-section`). | Accepts/produces handle; plot supported. |
+| [data.clean-outliers](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/data_imputation.jl) | `frdc data clean-outliers` | `--handle` (`handle`, req); `--method` (`symbol`, opt, `"iqr"`, `iqr`/`mad`/`zscore`); `--threshold` (`float`, opt, `10`, `> 0`); `--action` (`symbol`, opt, `"nan"`, `nan`/`clip`/`median`/`local_median`); `--window` (`int`, opt, `5`, `>= 1`); `--skip-binary` (`bool`, opt, `true`); `--by-group` (`bool`, opt, `false`); `--by-time` (`bool`, opt, `false`); `--vars` (`array_string`, opt); `--kind` (`string`, opt, `"timeseries"`, `timeseries`/`panel`/`cross-section`). | Accepts/produces handle; plot supported. |
+| [data.outliers](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/data_imputation.jl) | `frdc data outliers` | `--handle` (`handle`, req); `--method` (`symbol`, opt, `"iqr"`, `iqr`/`mad`/`zscore`); `--threshold` (`float`, opt, `10`, `> 0`); `--skip-binary` (`bool`, opt, `true`); `--by-group` (`bool`, opt, `false`); `--by-time` (`bool`, opt, `false`); `--vars` (`array_string`, opt); `--kind` (`string`, opt, `"timeseries"`, `timeseries`/`panel`/`cross-section`). Upstream: `detect_outliers`. | Accepts/produces handle; no plot. |
+| [data.trim](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/data_imputation.jl) | `frdc data trim` | `--handle` (`handle`, req); `--lower` (`float`, opt, `0.01`, `[0, 1)`); `--upper` (`float`, opt, `0.99`, `(0, 1]`, `lower < upper`); `--by-group` (`bool`, opt, `false`); `--by-time` (`bool`, opt, `false`); `--weights` (`array_float`, opt); `--skip-binary` (`bool`, opt, `true`); `--vars` (`array_string`, opt); `--drop-rows` (`bool`, opt, `false`); `--kind` (`string`, opt, `"timeseries"`, `timeseries`/`panel`/`cross-section`). | Accepts/produces handle; plot supported. |
+| [data.winsorize](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/data_imputation.jl) | `frdc data winsorize` | `--handle` (`handle`, req); `--lower` (`float`, opt, `0.01`, `[0, 1)`); `--upper` (`float`, opt, `0.99`, `(0, 1]`, `lower < upper`); `--by-group` (`bool`, opt, `false`); `--by-time` (`bool`, opt, `false`); `--weights` (`array_float`, opt); `--skip-binary` (`bool`, opt, `true`); `--vars` (`array_string`, opt); `--kind` (`string`, opt, `"timeseries"`, `timeseries`/`panel`/`cross-section`). | Accepts/produces handle; plot supported. |
 
 # Examples
 

@@ -2,29 +2,30 @@
 type: Feature
 title: "Model Context Protocol (MCP) Zero-Julia C99 Proxy, Topologies, Resources, and 64 KiB Auto-Spill"
 description: "Multiplexed stdio JSON-RPC 2.0 MCP server (2024-11-05) with zero-Julia C99 proxy discovery, minimal/all/flat tool topologies, pillar-masked schema and markdown resources, progress/cancellation streams, and 64 KiB auto-spill archives."
-resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/engine/mcp.jl
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/engine/mcp.jl
 tags: [infrastructure, mcp, json-rpc, proxy, resources, auto-spill, serve, control]
-generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:20:00Z" }
+generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:44:00Z" }
 verified:
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:47:25Z" }
+  - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:45:00Z" }
 sources:
   - id: src-mcp
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/engine/mcp.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/engine/mcp.jl
     title: "Friedman-cli pure-Julia MCP server source"
   - id: c-mcp-proxy
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/packaging/thin_wrapper/mcp_proxy.c
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/packaging/thin_wrapper/mcp_proxy.c
     title: "Friedman-cli zero-Julia C99 MCP proxy source"
   - id: src-core-handle
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/core_handle.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/core_handle.jl
     title: "Friedman-cli serve op handler source"
   - id: src-embedded-docs
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/engine/embedded_docs.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/engine/embedded_docs.jl
     title: "Friedman-cli embedded MCP instructions and doc resources"
   - id: docs-orch
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/orchestration.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/orchestration.md
     title: "Friedman-cli Orchestration Guide"
   - id: docs-arch
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/internals/architecture.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/internals/architecture.md
     title: "Friedman-cli Runtime Architecture"
 ---
 
@@ -43,21 +44,21 @@ The single `serve` operation (`control` pillar, `upstream_fn = null`) runs the m
 
 # Zero-Julia C99 proxy and tool topologies
 
-In standalone C99 builds (`bin/frdc`), `packaging/thin_wrapper/mcp_proxy.c` loads `FRDCACHE v3` and `share/frdc/frdc_search.sqlite` once at startup and handles `initialize`, `ping`, `tools/list`, `resources/list`, `resources/templates/list`, `resources/read`, `frdc_discover`, and `frdc_schema` in `< 2 ms` in-process with zero Julia spawn, while multiplexing up to **128** concurrent out-of-order `tools/call` streams over `FRDIPC v3` to Overwatch.[^c-mcp-proxy][^docs-orch][^docs-arch] Pure-Julia `src/engine/mcp.jl` exposes the identical contract when run without the C99 proxy.[^src-mcp][^docs-orch]
+In standalone C99 builds (`bin/frdc`), `packaging/thin_wrapper/mcp_proxy.c` receives the preloaded `FRDCACHE v3` pack and resolves `frdc_search.sqlite` lazily via `mcp_resolve_search_db_path()` (`FRDC_SEARCH_DB`, else `<exe_dir>/../share/frdc/frdc_search.sqlite`, else `<exe_dir>/share/frdc/frdc_search.sqlite`; cached globally in `search_sqlite.c` on first search, `usage/unknown-op` suggestion, or `frdc://okf/` read). It handles `initialize`, `ping`, `tools/list`, `resources/list`, `resources/templates/list`, `resources/read`, `frdc_discover`, and `frdc_schema` in `< 2 ms` in-process with zero Julia spawn, while multiplexing up to **128** concurrent out-of-order `tools/call` streams over `FRDIPC v3` to Overwatch.[^c-mcp-proxy][^docs-orch][^docs-arch] Pure-Julia `src/engine/mcp.jl` exposes the identical contract when run without the C99 proxy (and additionally forwards `okf`/`concept` args inside `frdc_discover`/`frdc_schema`, whereas C99 calls `frdc_build_schema_json` with `include_okf = 0, concept = NULL`).[^src-mcp][^docs-orch][^c-mcp-proxy]
 
 | `--mode` | `--pillars` | Tool Count | Exposed Tools |
 |---|---|---|---|
 | `all` *(default)* | `all` *(default)* | `18` | `7` control (`frdc_discover`, `frdc_exec`, `frdc_run_dag`, `frdc_handle`, `frdc_schema`, `frdc_job`, `frdc_sweep`) + `11` pillar routers (`frdc_core`..`frdc_plotting`) |
 | `all` | Scoped `k < 11` pillars | `5 + k` | `5` control (omits `frdc_exec`, `frdc_schema`) + `k` pillar routers (e.g., `multivariate,structural` = `7` tools) |
 | `minimal` | `all` or subset | `6` | `frdc_discover`, `frdc_exec`, `frdc_run_dag`, `frdc_handle`, `frdc_job`, `frdc_sweep` (enforces active `pillar_mask`) |
-| `flat` | Subset / `--ops` | `<= 64` | `5` control + direct leaf `frdc_<op_id_underscored>` tools (`--pillars structural` = `43` tools). Exceeding `64` returns JSON-RPC `-32602` (`usage/mcp-flat-cap`, exit `2` in Julia CLI). |
+| `flat` | Subset / `--ops` | `<= 64` | `5` control + direct leaf `frdc_<op_id_underscored>` tools (`--pillars structural` = `43` tools). Validated eagerly at `frdc serve` startup (`mcp_validate_flat_cap` in C99 proxy emits exit `2` `usage/mcp-flat-cap` immediately, with JSON-RPC `-32602` fallback in `tools/list`; pure-Julia `build_mcp_tools()` throws `usage/mcp-flat-cap` with exit `2` and `schema_ref = "frdc://schema/serve"`). |
 
 # Self-teaching instructions and `resources/*`
 
 Every `initialize` response emits a compact (`<= 350 tok`) bootstrap card under top-level `instructions` plus `capabilities.resources = {"subscribe": false, "listChanged": false}`.[^docs-orch][^src-embedded-docs]
 
 - **Four Markdown documentation URIs (`resources/list`, `text/markdown`)**: `frdc://docs/quickref`, `frdc://docs/footguns`, `frdc://docs/recipes`, and `frdc://docs/skill` (lowered of Documenter `@id`/`@ref`/`@raw` syntax).[^docs-orch][^src-embedded-docs]
-- **Dynamic schema template (`resources/templates/list`, `application/json`)**: `frdc://schema/{op_id}` makes every canonical `ErrorPayload.schema_ref` live-dereferenceable via `resources/read`. Unknown URIs/ops return JSON-RPC `-32002`; ops excluded by `--pillars` or missing/non-string `params.uri` return `-32602`.[^docs-orch]
+- **Two dynamic resource templates (`resources/templates/list`)**: `frdc://schema/{op_id}` (`application/json`) makes every canonical `ErrorPayload.schema_ref` live-dereferenceable via `resources/read`, and `frdc://okf/{concept_id}` (`text/markdown`) serves optional Tier-3 OKF v0.3 concept cards from `frdc_search.sqlite` (`okf_concepts` via `mcp_resolve_search_db_path()` and `frdc_search_read_okf_json`, with frontmatter-stripped, path-confined `FRDC_OKF_DIR` fallback in pure-Julia MCP only). Unknown URIs/ops return JSON-RPC `-32002`; ops excluded by `--pillars` or missing/non-string `params.uri` return `-32602`.[^docs-orch][^src-embedded-docs][^c-mcp-proxy]
 
 # Progress, cancellation, precedence, and `64 KiB` auto-spill
 

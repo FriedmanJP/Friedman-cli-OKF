@@ -2,20 +2,27 @@
 type: Feature
 title: "First- and Second-Generation Panel Unit-Root, Cointegration, CD, and Hausman/AR Specification Tests"
 description: "First- and second-generation panel unit-root tests (LLC, IPS, Hadri, Breitung, Fisher, CIPS, Moon-Perron, PANIC, summary), panel cointegration and causality (Pedroni, Kao, Westerlund, Fisher-Johansen, Dumitrescu-Hurlin), and panel specification diagnostics (CD, FE F, BP LM, Wooldridge AR, Modified Wald, Arellano-Bond AR)."
-resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl
 tags: [teststat, panel, unit-root, cointegration, pesaran-cd, cips, panic, pedroni, kao, westerlund, dumitrescu-hurlin, arellano-bond]
-generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:20:00Z" }
+generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:05:00Z" }
 verified:
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:47:22Z" }
+  - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:45:00Z" }
 sources:
   - id: src-teststat-pd
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl
     title: "Friedman-cli src/pillars/teststat_panel_diag.jl"
+  - id: mem-panel-tests
+    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/5581f91e/src/regression/panel/tests.jl
+    title: "MacroEconometricModels.jl src/regression/panel/tests.jl"
+  - id: mem-pvar-ar
+    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/5581f91e/src/teststat/panel/pvar_ar_test.jl
+    title: "MacroEconometricModels.jl src/teststat/panel/pvar_ar_test.jl"
   - id: docs-recipes
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/recipes.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/recipes.md
     title: "Friedman-cli recipes reference"
   - id: test-contracts-ts
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/test/contracts/test_contracts_teststat_full.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/test/contracts/test_contracts_teststat_full.jl
     title: "Friedman-cli teststat contract test suite"
 ---
 
@@ -23,7 +30,7 @@ All 20 longitudinal hypothesis tests live in `src/pillars/teststat_panel_diag.jl
 
 When passed a `PanelData` container (or raw tabular file with `--id-col` and `--time-col`), the nine panel unit-root ops pivot `--col` into a balanced wide `T x N` matrix containing only overlapping finite periods across all entities; if fewer than 3 overlapping periods remain, `_tp_panel_col_matrix` throws `data/validation` rather than silently dropping units.[^src-teststat-pd][^test-contracts-ts] Use `data.balance` from [Panel Operations](../data/panel-ops.md) first when working with heavily unbalanced panels, or run `test.pesaran-cd` on a fitted [Panel Regression](../regression/panel.md) handle to choose between first-generation tests (optional `--cs-demean`) and second-generation tests (`test.pesaran-cips`, `test.moon-perron`, `test.panic`).[^src-teststat-pd] Note that `test.hadri` flips null polarity relative to the other eight unit-root tests by testing the null of **panel stationarity**.[^src-teststat-pd]
 
-All eight individual panel unit-root ops set `supports_plot = true`, while `test.panel-unit-root-summary`, the five panel cointegration/causality ops, and the six handle-based specification diagnostics set `supports_plot = false`.[^src-teststat-pd] On dynamic GMM panels (`--model ab` or `bb`), `test.arellano-bond-ar` defaults to `--order 2`; confirm absence of second-order autocorrelation in first-differenced residuals alongside first-order autocorrelation (`--order 1`).[^src-teststat-pd][^test-contracts-ts]
+All 20 longitudinal tests in `frdc` v2.1.1 set `produces_handle = true` and `supports_plot = true` (`O, P` or `H, O, P`), including `test.panel-unit-root-summary`, `test.fisher-johansen`, `test.dh-causality`, and `test.arellano-bond-ar`.[^src-teststat-pd] On dynamic panel GMM models (`--model ab` or `bb`) and, newly in `MacroEconometricModels` `v2.2.2`, GMM-estimated `PVARModel` handles (`fd_gmm`/`system_gmm`), `test.arellano-bond-ar` defaults to `--order 2`; confirm absence of second-order autocorrelation in first-differenced residuals alongside first-order autocorrelation (`--order 1`).[^src-teststat-pd][^mem-pvar-ar][^test-contracts-ts] `test.modified-wald` computes finite-`T`-scaled (`T_i / (T_i - 1)`) fourth-moment groupwise heteroskedasticity statistics with `df = N_used - 1` (`N_used >= 2` groups having `>= 2` observations).[^mem-panel-tests]
 
 # Operations and options
 
@@ -31,26 +38,26 @@ Panel unit-root ops accept either a long `PanelData` (selecting one variable via
 
 | CLI invocation | Op ID | Flags, defaults, choices & bounds | Role |
 |---|---|---|---|
-| `frdc test arellano-bond-ar` | [test.arellano-bond-ar](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl) | `--handle` (handle, req: dynamic panel GMM model); `--order` (int, default `2`, `>= 1`) | H, O |
-| `frdc test breitung` | [test.breitung](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col`, `--col` (str); `--cols` (array_string); `--trend` (`none\|constant\|trend`, default `constant`); `--lags` (int, default `0`, `>= 0`); `--cs-demean` (bool, default `false`) | O, P |
-| `frdc test breusch-pagan-lm` | [test.breusch-pagan-lm](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl) | `--handle` (handle, req: random-effects panel model) | H, O |
-| `frdc test dh-causality` | [test.dh-causality](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col` (str); `--cause` (str, req); `--effect` (str, req); `--lags` (int, default `1`, `>= 1`); `--n-boot` (int, default `0`, `>= 0`). Forwards `rng`. | O |
-| `frdc test fisher-johansen` | [test.fisher-johansen](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col` (str); `--cols` (array_string, default `[]`); `--trend` (`none\|constant\|unrestricted_constant\|trend\|unrestricted_trend`, default `constant`); `--lags` (int, default `2`, `>= 1`); `--combine` (`mw\|choi`, default `mw`) | O |
-| `frdc test fisher-panel` | [test.fisher-panel](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col`, `--col` (str); `--cols` (array_string); `--base` (`adf\|pp`, default `adf`); `--combine` (`mw\|choi\|logit\|pm`, default `mw`); `--lags` (str, default `"auto"`: `auto\|aic\|bic\|hqic` or int); `--trend` (`none\|constant\|trend`, default `constant`); `--cs-demean` (bool, default `false`) | O, P |
-| `frdc test fixed-effects` | [test.fixed-effects](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl) | `--handle` (handle, req: panel fixed-effects model) | H, O |
-| `frdc test hadri` | [test.hadri](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col`, `--col` (str); `--cols` (array_string); `--trend` (`constant\|trend`, default `constant`); `--hetero` (bool, default `true`); `--cs-demean` (bool, default `false`); `--kernel` (`qs\|bartlett`, default `qs`); `--bandwidth` (int, `>= 0`) | O, P |
-| `frdc test ips` | [test.ips](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col`, `--col` (str); `--cols` (array_string); `--trend` (`constant\|trend`, default `constant`); `--lags` (str, default `"auto"`); `--max-lags` (int, `>= 0`); `--criterion` (`aic\|bic\|hqic`, default `aic`); `--cs-demean` (bool, default `false`) | O, P |
-| `frdc test kao` | [test.kao](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col` (str); `--depvar` (str, req); `--indepvars` (array_string, default `[]`); `--lags` (str, default `"auto"`); `--bandwidth` (str, default `"auto"`) | O |
-| `frdc test llc` | [test.llc](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col`, `--col` (str); `--cols` (array_string); `--trend` (`none\|constant\|trend`, default `constant`); `--lags` (str, default `"auto"`); `--max-lags` (int, `>= 0`); `--criterion` (`aic\|bic\|hqic`, default `aic`); `--cs-demean` (bool, default `false`) | O, P |
-| `frdc test modified-wald` | [test.modified-wald](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl) | `--handle` (handle, req: panel FE model) | H, O |
-| `frdc test moon-perron` | [test.moon-perron](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col`, `--col` (str); `--cols` (array_string); `--n-factors` (str, default `"auto"`); `--trend` (`none\|constant\|trend`, default `constant`) | O, P |
-| `frdc test panel-unit-root-summary` | [test.panel-unit-root-summary](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col`, `--col` (str); `--cols` (array_string); `--n-factors` (str, default `"auto"`); `--lags` (str, default `"auto"`) | O |
-| `frdc test panic` | [test.panic](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col`, `--col` (str); `--cols` (array_string); `--n-factors` (str, default `"auto"`); `--method` (`pooled\|individual`, default `pooled`); `--lags` (int, `>= 0`); `--trend` (`none\|constant\|trend`, default `constant`) | O, P |
-| `frdc test pedroni` | [test.pedroni](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col` (str); `--depvar` (str, req); `--indepvars` (array_string, default `[]`); `--trend` (`none\|constant\|trend`, default `constant`); `--bandwidth` (str, default `"auto"`); `--lags` (int, default `2`, `>= 0`) | O |
-| `frdc test pesaran-cd` | [test.pesaran-cd](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl) | `--handle` (handle, req: panel regression model) | H, O |
-| `frdc test pesaran-cips` | [test.pesaran-cips](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col`, `--col` (str); `--cols` (array_string); `--lags` (str, default `"auto"`); `--trend` (`none\|constant\|trend`, default `constant`) | O, P |
-| `frdc test westerlund` | [test.westerlund](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col` (str); `--depvar` (str, req); `--indepvars` (array_string, default `[]`, 1..6); `--trend` (`none\|constant\|trend`, default `constant`); `--lags` (int, default `1`, `>= 0`); `--leads` (int, default `0`, `>= 0`); `--bandwidth` (int, default `2`, `>= 0`); `--n-boot` (int, default `0`, `>= 0`). Forwards `rng`. | O |
-| `frdc test wooldridge-ar` | [test.wooldridge-ar](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/teststat_panel_diag.jl) | `--handle` (handle, req: panel regression model) | H, O |
+| `frdc test arellano-bond-ar` | [test.arellano-bond-ar](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl) | `--handle` (handle, req: dynamic panel GMM `ab\|bb` or `PVARModel` `fd_gmm\|system_gmm`); `--order` (int, default `2`, `>= 1`) | H, O, P |
+| `frdc test breitung` | [test.breitung](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col`, `--col` (str); `--cols` (array_string); `--trend` (`none\|constant\|trend`, default `constant`); `--lags` (int, default `0`, `>= 0`); `--cs-demean` (bool, default `false`) | O, P |
+| `frdc test breusch-pagan-lm` | [test.breusch-pagan-lm](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl) | `--handle` (handle, req: random-effects panel model) | H, O, P |
+| `frdc test dh-causality` | [test.dh-causality](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col` (str); `--cause` (str, req); `--effect` (str, req); `--lags` (int, default `1`, `>= 1`); `--n-boot` (int, default `0`, `>= 0`). Forwards `rng`. | O, P |
+| `frdc test fisher-johansen` | [test.fisher-johansen](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col` (str); `--cols` (array_string, default `[]`); `--trend` (`none\|constant\|unrestricted_constant\|trend\|unrestricted_trend`, default `constant`); `--lags` (int, default `2`, `>= 1`); `--combine` (`mw\|choi`, default `mw`) | O, P |
+| `frdc test fisher-panel` | [test.fisher-panel](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col`, `--col` (str); `--cols` (array_string); `--base` (`adf\|pp`, default `adf`); `--combine` (`mw\|choi\|logit\|pm`, default `mw`); `--lags` (str, default `"auto"`: `auto\|aic\|bic\|hqic` or int); `--trend` (`none\|constant\|trend`, default `constant`); `--cs-demean` (bool, default `false`) | O, P |
+| `frdc test fixed-effects` | [test.fixed-effects](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl) | `--handle` (handle, req: panel fixed-effects model) | H, O, P |
+| `frdc test hadri` | [test.hadri](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col`, `--col` (str); `--cols` (array_string); `--trend` (`constant\|trend`, default `constant`); `--hetero` (bool, default `true`); `--cs-demean` (bool, default `false`); `--kernel` (`qs\|bartlett`, default `qs`); `--bandwidth` (int, `>= 0`) | O, P |
+| `frdc test ips` | [test.ips](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col`, `--col` (str); `--cols` (array_string); `--trend` (`constant\|trend`, default `constant`); `--lags` (str, default `"auto"`); `--max-lags` (int, `>= 0`); `--criterion` (`aic\|bic\|hqic`, default `aic`); `--cs-demean` (bool, default `false`) | O, P |
+| `frdc test kao` | [test.kao](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col` (str); `--depvar` (str, req); `--indepvars` (array_string, default `[]`); `--lags` (str, default `"auto"`); `--bandwidth` (str, default `"auto"`) | O, P |
+| `frdc test llc` | [test.llc](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col`, `--col` (str); `--cols` (array_string); `--trend` (`none\|constant\|trend`, default `constant`); `--lags` (str, default `"auto"`); `--max-lags` (int, `>= 0`); `--criterion` (`aic\|bic\|hqic`, default `aic`); `--cs-demean` (bool, default `false`) | O, P |
+| `frdc test modified-wald` | [test.modified-wald](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl) | `--handle` (handle, req: panel FE model; `df = N_used - 1`, `N_used >= 2`) | H, O, P |
+| `frdc test moon-perron` | [test.moon-perron](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col`, `--col` (str); `--cols` (array_string); `--n-factors` (str, default `"auto"`); `--trend` (`none\|constant\|trend`, default `constant`) | O, P |
+| `frdc test panel-unit-root-summary` | [test.panel-unit-root-summary](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col`, `--col` (str); `--cols` (array_string); `--n-factors` (str, default `"auto"`); `--lags` (str, default `"auto"`) | O, P |
+| `frdc test panic` | [test.panic](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col`, `--col` (str); `--cols` (array_string); `--n-factors` (str, default `"auto"`); `--method` (`pooled\|individual`, default `pooled`); `--lags` (int, `>= 0`); `--trend` (`none\|constant\|trend`, default `constant`) | O, P |
+| `frdc test pedroni` | [test.pedroni](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col` (str); `--depvar` (str, req); `--indepvars` (array_string, default `[]`); `--trend` (`none\|constant\|trend`, default `constant`); `--bandwidth` (str, default `"auto"`); `--lags` (int, default `2`, `>= 0`) | O, P |
+| `frdc test pesaran-cd` | [test.pesaran-cd](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl) | `--handle` (handle, req: panel regression model) | H, O, P |
+| `frdc test pesaran-cips` | [test.pesaran-cips](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col`, `--col` (str); `--cols` (array_string); `--lags` (str, default `"auto"`); `--trend` (`none\|constant\|trend`, default `constant`) | O, P |
+| `frdc test westerlund` | [test.westerlund](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl) | `--data` (path, req); `--id-col`, `--time-col` (str); `--depvar` (str, req); `--indepvars` (array_string, default `[]`, 1..6); `--trend` (`none\|constant\|trend`, default `constant`); `--lags` (int, default `1`, `>= 0`); `--leads` (int, default `0`, `>= 0`); `--bandwidth` (int, default `2`, `>= 0`); `--n-boot` (int, default `0`, `>= 0`). Forwards `rng`. | O, P |
+| `frdc test wooldridge-ar` | [test.wooldridge-ar](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/teststat_panel_diag.jl) | `--handle` (handle, req: panel regression model) | H, O, P |
 
 # Examples
 
@@ -88,5 +95,7 @@ frdc test arellano-bond-ar --handle p_ab.jld2 --order 2
 * [Classical, Break-Robust, Seasonal, Fourier, Long-Memory, and Bubble Unit-Root Tests](unit-root.md) - single-series unit-root and stationarity counterparts.
 
 [^src-teststat-pd]: Friedman-cli src/pillars/teststat_panel_diag.jl
+[^mem-panel-tests]: MacroEconometricModels.jl src/regression/panel/tests.jl
+[^mem-pvar-ar]: MacroEconometricModels.jl src/teststat/panel/pvar_ar_test.jl
 [^docs-recipes]: Friedman-cli recipes reference
 [^test-contracts-ts]: Friedman-cli teststat contract test suite

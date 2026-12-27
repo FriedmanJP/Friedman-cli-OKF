@@ -1,52 +1,62 @@
 ---
 type: Feature
 title: "C99 Overwatch 3-Lane Worker Broker, Persistent Daemon, Cache Control, and Async Job Queue"
-description: "Zero-GC C99 Overwatch supervisor over FRDIPC v3 with 4-lane DRR queueing, AIMD throttling, 5-tier real-RSS governance, NDJSON WAL async jobs, persistent daemon lifecycle, LRU handle cache controls, and all 35 FRDC_* environment variables."
-resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/internals/architecture.md
+description: "Zero-GC C99 Overwatch supervisor over FRDIPC v3 with 4-lane DRR queueing, AIMD throttling, 5-tier real-RSS governance, NDJSON WAL async jobs, persistent daemon lifecycle, LRU handle cache controls, and all 37 FRDC_* environment variables."
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/internals/architecture.md
 tags: [infrastructure, overwatch, daemon, jobs, cache, frdipc, wal, env-vars, control]
-generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:47:25Z" }
+generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:05:00Z" }
 verified:
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:47:25Z" }
+  - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:45:00Z" }
 sources:
   - id: docs-arch
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/internals/architecture.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/internals/architecture.md
     title: "Friedman-cli Runtime Architecture"
   - id: docs-orch
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/orchestration.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/orchestration.md
     title: "Friedman-cli Orchestration Guide"
   - id: docs-errors
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/reference/errors-and-env.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/reference/errors-and-env.md
     title: "Friedman-cli Error Codes and Environment Variables"
   - id: src-core-handle
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/core_handle.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/core_handle.jl
     title: "Friedman-cli core/daemon/cache handlers source"
   - id: src-jobs
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/jobs.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/jobs.jl
     title: "Friedman-cli async job handlers source"
   - id: src-ipc
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/engine/ipc.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/engine/ipc.jl
     title: "Friedman-cli FRDIPC v2/v3 framing source"
   - id: c-hw-detect
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/packaging/thin_wrapper/frdc_hw_detect.h
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/packaging/thin_wrapper/frdc_hw_detect.h
     title: "Overwatch hardware profile detection header"
   - id: c-overwatch-core
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/packaging/thin_wrapper/overwatch_core.c
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/packaging/thin_wrapper/overwatch_core.c
     title: "Overwatch broker core implementation"
   - id: c-overwatch-jobs
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/packaging/thin_wrapper/overwatch_jobs.c
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/packaging/thin_wrapper/overwatch_jobs.c
     title: "Overwatch async job WAL manager"
   - id: c-sys-linux
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/packaging/thin_wrapper/sys_linux.c
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/packaging/thin_wrapper/sys_linux.c
     title: "Overwatch Linux epoll/cgroup backend"
   - id: c-sys-macos
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/packaging/thin_wrapper/sys_macos.c
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/packaging/thin_wrapper/sys_macos.c
     title: "Overwatch macOS kqueue/posix_spawn backend"
   - id: c-sys-win32
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/packaging/thin_wrapper/sys_win32.c
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/packaging/thin_wrapper/sys_win32.c
     title: "Overwatch Windows IOCP Named Pipe backend"
+  - id: src-daemon-socket
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/engine/daemon_socket.jl
+    title: "Friedman-cli standalone daemon socket probe source"
+  - id: src-file-locks
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/storage/file_locks.jl
+    title: "Friedman-cli striped RWLock and stale lock pruner"
+  - id: c-thin
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/packaging/thin_wrapper/frdc_thin.c
+    title: "C99 thin wrapper daemon and job CLI fastpaths"
 ---
 
-This concept documents the zero-GC C99 Overwatch supervisor (`bin/frdc __overwatch`), `FRDIPC v3` wire protocol, persistent daemon lifecycle, LRU handle cache controls, NDJSON WAL async job queue, and all 35 `FRDC_*` environment variables (12 `control` operations total).[^docs-arch][^docs-errors][^src-core-handle][^src-jobs]
+This concept documents the zero-GC C99 Overwatch supervisor (`bin/frdc __overwatch`), `FRDIPC v3` wire protocol, persistent daemon lifecycle, LRU handle cache controls, NDJSON WAL async job queue, and all 37 `FRDC_*` environment variables (12 `control` operations total).[^docs-arch][^docs-errors][^src-core-handle][^src-jobs]
 
 # Overwatch worker broker and `FRDIPC v3`
 
@@ -56,7 +66,11 @@ By default, `bin/frdc` auto-starts `<self_frdc> __overwatch` over OS-native IPC 
 - **AIMD limiter & affinity routing**: Adjusts `S_eff = max(1, floor(S_aimd * phi_mem))` (`0.70x` backoff on RTT `> 25 ms` or `T4` kills, `+1` per `5 s` clean window), routing via a 512-entry LRU artifact-affinity map, bounded-load JumpHash, and P2C with `FLAG_SOLO_PARALLEL` (`0x0400`).[^docs-arch]
 - **5-tier real-RSS state machine (`250 ms` tick, `3 s` dwell)**: `T0` (`< 70%`, `phi=1.0`), `T1` (`>= 70%`, `phi=0.75`, incremental cache trim), `T2` (`>= 80%`, `phi=0.50`, full trim + GC, sheds L2/L3 with `env/memory-pressure`), `T3` (`>= 88%`, drains heaviest worker with `30 s` grace), and `T4` (`>= 95%`, immediate at `>= 100%`, kills heaviest worker process group, returns `env/oom-killed` to offending L3, requeues innocent L1/L2 siblings once).[^docs-arch]
 - **`FRDIPC v3` (24-byte BE) and `v2` (16-byte BE)**: Both share magic `0x46524432` (`"FRD2"`) and `64 MiB` max payload (`64 KiB` chunked reads). `v3` adds 64-bit `stream_id`, `deadline_ms`, flags (`0x0001..0x0400`), and opcodes `0x01..0x12` (`MSG_PING`, `MSG_EXEC_*`, `MSG_CANCEL_REQ`, `MSG_MCP_*`, `MSG_SHUTDOWN`, `MSG_HELLO*`, `MSG_JOB_*`, `MSG_PROGRESS`, `MSG_REJECTED`, `MSG_WORKER_*`).[^src-ipc][^docs-arch]
-- **Bounded Julia caches**: `GLOBAL_CACHE` (SHA-256 handle LRU, `FRDC_CACHE_MAX_MB`), `GLOBAL_COMPUTE_DEDUP` (`128 MiB` / `60 s` TTL memo ring), and `GLOBAL_COMPILED_CACHE` (64-entry `CompiledEconomy` IR LRU).[^docs-arch]
+- **Bounded Julia caches & stale lock pruning**: `GLOBAL_CACHE` (SHA-256 handle LRU, `FRDC_CACHE_MAX_MB`), `GLOBAL_COMPUTE_DEDUP` (`128 MiB` / `60 s` TTL memo ring), and `GLOBAL_COMPILED_CACHE` (64-entry `CompiledEconomy` IR LRU). Sidecar `.lock` files older than `3600 s` are opportunistically pruned (throttled to once per `300 s`) only after acquiring a non-blocking exclusive `flock` (or zero-share `CreateFileW` delete-on-close open on Windows) so live writers are never unlinked.[^docs-arch][^src-file-locks]
+
+# Detached idempotent lifecycle and hijack guard
+
+In `bin/frdc`, `frdc daemon start` detaches Overwatch idempotently: if a live broker/daemon already answers `FRDIPC_MSG_PING`, it returns immediately with `already_running: true` without disturbing active workers (pass `--foreground` to delegate explicit single-process foreground serving to Julia).[^c-thin] All four lifecycle subcommands (`daemon.{start,status,stop,restart}`) render multi-table `--out-format text` views directly in C99 in `< 5 ms`.[^c-thin] On standalone Julia daemon startup, `src/engine/daemon_socket.jl` probes the target socket first and rejects hijack attempts with `env/daemon-already-running` (exit `6`, non-retryable, `schema_ref = "frdc://schema/daemon.start"`).[^src-daemon-socket]
 
 # Async job WAL (`overwatch_jobs.c`)
 
@@ -68,7 +82,7 @@ Overwatch tracks up to `1024` jobs in RAM and persists async-only state transiti
 |---|---|---|---|
 | `cache.stats` | `frdc cache stats` | *(none)* | Reports content-addressed `GLOBAL_CACHE` utilization, hits, misses, and evictions. |
 | `cache.clear` | `frdc cache clear` | *(none)* | Evicts all entries from `GLOBAL_CACHE` and reports `previous_entries`/`previous_bytes`. |
-| `daemon.start` | `frdc daemon start` | `--socket` (`string`), `--idle-seconds` (`int = 1800`, `min = 0`), `--soft-rss-mb` (`int = 1536`, `min = 0`), `--hard-rss-mb` (`int = 2048`, `min = 0`) | Starts the resident engine daemon on the configured Unix socket or Named Pipe. |
+| `daemon.start` | `frdc daemon start` | `--socket` (`string`), `--idle-seconds` (`int = 1800`, `min = 0`), `--soft-rss-mb` (`int = 1536`, `min = 0`), `--hard-rss-mb` (`int = 2048`, `min = 0`), `--foreground` (`bool = false`) | Starts detached Overwatch idempotently (`already_running: true` if live), or runs single-process Julia daemon in the foreground when `--foreground` is passed; standalone socket collisions raise `env/daemon-already-running`. |
 | `daemon.restart` | `frdc daemon restart` | `--socket`, `--idle-seconds` (`1800`), `--soft-rss-mb` (`1536`), `--hard-rss-mb` (`2048`) | Stops any running daemon, waits for exit, and starts a fresh resident engine. |
 | `daemon.status` | `frdc daemon status` | `--socket` (`string`) | Pings daemon/Overwatch and returns structured tables (`summary`, `workers`, `queues`, `scheduler`, plus `cache`/`compute_dedup`). |
 | `daemon.stop` | `frdc daemon stop` | `--socket` (`string`) | Requests graceful daemon shutdown (`2 s` drain grace) and socket unlink. |
@@ -81,7 +95,7 @@ Overwatch tracks up to `1024` jobs in RAM and persists async-only state transiti
 
 All 12 operations have `upstream_fn = null`, `accepts_handle = false`, `produces_handle = false`, and `supports_plot = false`.[^src-core-handle][^src-jobs]
 
-# Environment variables (all 35 `FRDC_*` variables)
+# Environment variables (all 37 `FRDC_*` variables)
 
 | Variable | Scope | Default | Purpose |
 |---|---|---|---|
@@ -97,6 +111,7 @@ All 12 operations have `upstream_fn = null`, `accepts_handle = false`, `produces
 | `FRDC_DAEMON_START_TIMEOUT_MS` | Runtime | `15000` | Max ms wrapper waits for autostart socket (`100..120000`) |
 | `FRDC_DATA_ROOT` | Runtime | unset | Confines all file, handle, plot, and script paths |
 | `FRDC_ENGINE` | Runtime | sibling `frdc-engine` | Override path to Julia engine executable |
+| `FRDC_FORMAT` | Runtime | `json` | Default output format override (`json\|ndjson\|csv\|text\|latex\|html`); explicit CLI flag wins |
 | `FRDC_GC_THREADS` | Overwatch | profile-based | Override `JULIA_NUM_GC_THREADS` (`M` or `M,S`) |
 | `FRDC_IDLE_SECONDS` | Overwatch | `1800` | Broker/daemon idle auto-shutdown TTL in seconds (`0` disables) |
 | `FRDC_JULIA` | Runtime | `julia` | Julia binary path for dev shim / Windows source workers |
@@ -106,6 +121,7 @@ All 12 operations have `upstream_fn = null`, `accepts_handle = false`, `produces
 | `FRDC_NO_AUTOSTART` | Runtime | `0` | Set `1`/`true` to forbid auto-spawning Overwatch/daemon |
 | `FRDC_NUMA_PIN` | Overwatch | `auto` | Pin workers to NUMA nodes (`1`/`0`; auto when `numa>=2, w>=2`) |
 | `FRDC_OBJCACHE` | Runtime | `1` | Set `0`/`false` to disable standalone LMDB `JULIA_OBJCACHE` |
+| `FRDC_OKF_DIR` | Build | `unset` | Optional OKF (0.3) bundle directory ingested into `okf_concepts`/`okf_fts` by `gen_search_db.jl` |
 | `FRDC_OVERWATCH` | Runtime | `1` | Set `0`/`false` to fall back to single-process daemon |
 | `FRDC_OVERWATCH_DEBUG` | Overwatch | `0` | Set `1` for verbose Overwatch diagnostics on stderr |
 | `FRDC_OVERWATCH_MANAGED` | Internal | `broker-set` | Tells `frdc_driver.c` Overwatch already tuned worker threads/heap |
@@ -152,3 +168,6 @@ frdc job wait job_1a2b3c_1 --timeout-ms 60000 --emit-result
 [^c-sys-linux]: Overwatch Linux epoll/cgroup backend
 [^c-sys-macos]: Overwatch macOS kqueue/posix_spawn backend
 [^c-sys-win32]: Overwatch Windows IOCP Named Pipe backend
+[^src-daemon-socket]: Friedman-cli standalone daemon socket probe source
+[^src-file-locks]: Friedman-cli striped RWLock and stale lock pruner
+[^c-thin]: C99 thin wrapper daemon and job CLI fastpaths

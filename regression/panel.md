@@ -2,20 +2,20 @@
 type: Feature
 title: "Fixed-Effects, Random-Effects, First-Difference, Panel IV, and Binary Panel Estimators"
 description: "Static and dynamic linear panel estimators (FE, RE, FD, Between, CRE, Arellano-Bond, Blundell-Bond, HDFE absorption), panel IV and Hausman-Taylor, and binary panel logit/probit with Mundlak CRE and Gauss-Hermite quadrature."
-resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_panel_gmm.jl
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_panel_gmm.jl
 tags: [regression, panel, fixed-effects, hdfe, arellano-bond, blundell-bond, hausman-taylor, driscoll-kraay]
 generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:20:00Z" }
 verified:
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:47:22Z" }
 sources:
   - id: src-reg-panel-gmm
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_panel_gmm.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_panel_gmm.jl
     title: "Friedman-cli src/pillars/regression_panel_gmm.jl source"
   - id: doc-recipes
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/recipes.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/recipes.md
     title: "Friedman-cli canonical agent recipes"
   - id: doc-datasets
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/reference/presets-and-datasets.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/reference/presets-and-datasets.md
     title: "Friedman-cli presets and bundled datasets reference"
 ---
 
@@ -29,10 +29,10 @@ All four panel estimators produce serializable handles and support `plot`, while
 
 | Operation (`op.id`) | CLI command | Key flags (defaults, choices, bounds) | Handle / Plot |
 | :--- | :--- | :--- | :--- |
-| [estimate.regression.panel-reg](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_panel_gmm.jl) | `frdc estimate regression panel-reg` | `--data` (REQ), `--depvar` (REQ), `--id-col`, `--time-col`, `--indepvars` (`[]`), `--model` (`fe`; `fe`/`re`/`fd`/`between`/`cre`/`ab`/`bb`), `--twoway` (`false`), `--absorb` (`[]`), `--hdfe-tol` (`1e-8`, `>0`), `--hdfe-maxiter` (`1000`, `>=1`), `--hdfe-accel` (`true`), `--collinearity` (`omit`; `omit`/`error`), `--drop-singletons` (`true`), `--cov-type` (`cluster`; `ols`/`cluster`/`twoway`/`driscoll_kraay`/`pcse`), `--bandwidth` (`>=0`), `--pcse-unbalanced` (`casewise`; `casewise`/`pairwise`), `--ar1` (`none`; `none`/`common`/`panel_specific`), `--collapse` (`false`), `--min-lag-endo` (`2`, `>=1`), `--max-lag-endo` (`99`, `>=1`), `--pca-instruments` (`false`), `--pca-max-components` (`0`, `>=0`), `--conf-level` (`0.95`, `(0,1)`) | Produces handle; plot |
-| [estimate.regression.panel-iv](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_panel_gmm.jl) | `frdc estimate regression panel-iv` | `--data` (REQ), `--depvar` (REQ), `--endog` (REQ), `--id-col`, `--time-col`, `--exog` (`[]`), `--instruments` (`[]`), `--model` (`fe`; `fe`/`re`/`fd`/`hausman_taylor`), `--cov-type` (`cluster`; `ols`/`cluster`/`twoway`/`driscoll_kraay`), `--time-invariant-exog` (`[]`), `--time-invariant-endog` (`[]`) | Produces handle; plot |
-| [estimate.regression.panel-logit](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_panel_gmm.jl) | `frdc estimate regression panel-logit` | `--data` (REQ), `--depvar` (REQ), `--id-col`, `--time-col`, `--indepvars` (`[]`), `--model` (`pooled`; `pooled`/`fe`/`re`/`cre`), `--cov-type` (`cluster`), `--max-iter` (`2000`, `>=1`), `--tol` (`>0`), `--n-quadrature` (`12`, `>=1`) | Produces handle; plot |
-| [estimate.regression.panel-probit](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_panel_gmm.jl) | `frdc estimate regression panel-probit` | `--data` (REQ), `--depvar` (REQ), `--id-col`, `--time-col`, `--indepvars` (`[]`), `--model` (`pooled`; `pooled`/`re`/`cre`), `--cov-type` (`cluster`), `--max-iter` (`200`, `>=1`), `--tol` (`>0`), `--n-quadrature` (`12`, `>=1`) | Produces handle; plot |
+| [estimate.regression.panel-reg](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_panel_gmm.jl) | `frdc estimate regression panel-reg` | `--data` (REQ), `--depvar` (REQ), `--id-col`, `--time-col`, `--indepvars` (`[]`), `--model` (`fe`; `fe`/`re`/`fd`/`between`/`cre`/`ab`/`bb`), `--twoway` (`false`), `--absorb` (`[]`), `--hdfe-tol` (`1e-8`, `>0`), `--hdfe-maxiter` (`1000`, `>=1`), `--hdfe-accel` (`true`), `--collinearity` (`omit`; `omit`/`error`), `--drop-singletons` (`true`), `--cov-type` (`cluster`; `ols`/`cluster`/`twoway`/`driscoll_kraay`/`pcse`), `--bandwidth` (`>=0`), `--pcse-unbalanced` (`casewise`; `casewise`/`pairwise`), `--ar1` (`none`; `none`/`common`/`panel_specific`), `--collapse` (`false`), `--min-lag-endo` (`2`, `>=1`), `--max-lag-endo` (`99`, `>=1`), `--pca-instruments` (`false`), `--pca-max-components` (`0`, `>=0`), `--conf-level` (`0.95`, `(0,1)`) | Produces handle; plot |
+| [estimate.regression.panel-iv](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_panel_gmm.jl) | `frdc estimate regression panel-iv` | `--data` (REQ), `--depvar` (REQ), `--endog` (REQ), `--id-col`, `--time-col`, `--exog` (`[]`), `--instruments` (`[]`), `--model` (`fe`; `fe`/`re`/`fd`/`hausman_taylor`), `--cov-type` (`cluster`; `ols`/`cluster`/`twoway`/`driscoll_kraay`), `--time-invariant-exog` (`[]`), `--time-invariant-endog` (`[]`) | Produces handle; plot |
+| [estimate.regression.panel-logit](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_panel_gmm.jl) | `frdc estimate regression panel-logit` | `--data` (REQ), `--depvar` (REQ), `--id-col`, `--time-col`, `--indepvars` (`[]`), `--model` (`pooled`; `pooled`/`fe`/`re`/`cre`), `--cov-type` (`cluster`), `--max-iter` (`2000`, `>=1`), `--tol` (`>0`), `--n-quadrature` (`12`, `>=1`) | Produces handle; plot |
+| [estimate.regression.panel-probit](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_panel_gmm.jl) | `frdc estimate regression panel-probit` | `--data` (REQ), `--depvar` (REQ), `--id-col`, `--time-col`, `--indepvars` (`[]`), `--model` (`pooled`; `pooled`/`re`/`cre`), `--cov-type` (`cluster`), `--max-iter` (`200`, `>=1`), `--tol` (`>0`), `--n-quadrature` (`12`, `>=1`) | Produces handle; plot |
 
 # Examples
 

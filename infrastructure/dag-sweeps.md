@@ -2,32 +2,33 @@
 type: Feature
 title: "Parallel DAG v2 Arena Orchestrator and Cartesian, Zip, or Shifted-Halton Parameter Sweeps"
 description: "Single-shot DAG v2 execution with zero-copy ObjectArena step references, wave fan-out, and Kahn cycle checks alongside homotopy-warm-started cartesian, zip, and shifted-Halton parameter sweeps with silent exit-0 status checking."
-resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/orchestration.md
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/orchestration.md
 tags: [infrastructure, dag, run, sweep, arena, homotopy, halton, control]
-generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:47:25Z" }
+generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:05:00Z" }
 verified:
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:47:25Z" }
+  - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:45:00Z" }
 sources:
   - id: docs-orch
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/orchestration.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/orchestration.md
     title: "Friedman-cli Orchestration Guide"
   - id: schema-dag
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/schema/dag-v2.json
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/schema/dag-v2.json
     title: "Friedman-cli DAG v2 JSON Schema"
   - id: src-dag
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/engine/dag.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/engine/dag.jl
     title: "Friedman-cli DAG v2 execution engine source"
   - id: src-arena
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/engine/arena.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/engine/arena.jl
     title: "Friedman-cli zero-copy ObjectArena source"
   - id: src-sweep
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/sweep.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/sweep.jl
     title: "Friedman-cli parameter sweep handler source"
   - id: src-core-handle
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/core_handle.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/core_handle.jl
     title: "Friedman-cli run op handler source"
   - id: docs-footguns
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/footguns-and-recovery.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/footguns-and-recovery.md
     title: "Friedman-cli Footguns and Recovery"
 ---
 
@@ -60,7 +61,7 @@ This concept covers the two multi-step execution operations in the `control` pil
 | `--shard` | `symbol{auto,local,broker} = 'auto'` | `auto` runs locally; `broker` distributes `--op` sweeps across Overwatch only when `--save-bundle` is omitted (throws `env/overwatch-required` if unreachable; warns and falls back locally with `--save-bundle` or in structural mode) |
 | `--max-points` | `int = 512` (`min = 1`) | Maximum allowed expanded grid points (`usage/resource-limit-exceeded` above cap) |
 
-> **Silent exit-0 trap**: `frdc sweep` exits `0` (`status = "ok"`) even when 100% of grid points fail (for example, invalid preset kwargs or solver divergence). Always inspect 0-based `tables[0].columns.status` (`"ok"` vs `"error"`) and `warnings[]` (`"point i: ..."`).[^docs-orch][^docs-footguns]
+> **Silent exit-0 trap & error surfacing**: `frdc sweep` exits `0` (`status = "ok"`) even when 100% of grid points fail (for example, invalid preset kwargs, non-numeric/non-finite parameter values raising `usage/invalid-type`, or solver divergence). Whenever any point fails or an `irf.*` metric hits an indeterminate/solve error (`DSGESolveError`, recorded as `NaN`), the result table appends an `:error` column with per-point reasons and `warnings[]` summarizes failure and IRF-indeterminacy counts plus the first 10 `"point i: ..."` details (with an overflow note beyond 10). Always inspect 0-based `tables[0].columns.status` (`"ok"` vs `"error"`), `columns.error`, and `warnings[]`.[^docs-orch][^docs-footguns][^src-sweep]
 
 Both `run` and `sweep` belong to `control` and have `upstream_fn = null`, `produces_handle = false`, and `supports_plot = false`; `run` has `accepts_handle = false`, while `sweep` has `accepts_handle = true` (DAG nodes individually invoke downstream ops that may accept/produce handles and plots).[^src-core-handle][^src-sweep]
 

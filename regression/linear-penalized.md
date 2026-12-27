@@ -2,23 +2,23 @@
 type: Feature
 title: "OLS/WLS Regression, LASSO, Ridge, Elastic Net, and Variable Selection"
 description: "Cross-sectional OLS and WLS regression with HC0-HC3, clustered, and Conley spatial-temporal SEs, coordinate-descent LASSO/ridge/elastic-net regularization, and stepwise or Hendry GETS variable selection."
-resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_cross.jl
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_cross.jl
 tags: [regression, ols, wls, lasso, ridge, elastic-net, variable-selection, gets, conley]
 generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:20:00Z" }
 verified:
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:47:22Z" }
 sources:
   - id: src-reg-cross
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_cross.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_cross.jl
     title: "Friedman-cli src/pillars/regression_cross.jl source"
   - id: src-reg-panel-gmm
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_panel_gmm.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_panel_gmm.jl
     title: "Friedman-cli src/pillars/regression_panel_gmm.jl source"
   - id: doc-recipes
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/recipes.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/recipes.md
     title: "Friedman-cli canonical agent recipes"
   - id: doc-datasets
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/reference/presets-and-datasets.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/reference/presets-and-datasets.md
     title: "Friedman-cli presets and bundled datasets reference"
 ---
 
@@ -32,11 +32,11 @@ Fitted `RegModel` handles from `estimate.regression.reg` flow directly into post
 
 | Operation (`op.id`) | CLI command | Key flags (defaults, choices, bounds) | Handle / Plot |
 | :--- | :--- | :--- | :--- |
-| [estimate.regression.reg](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_cross.jl) | `frdc estimate regression reg` | `--data` (REQ), `--depvar` (REQ), `--indepvars`, `--intercept` (`true`), `--cov-type` (`hc1`; `ols`/`hc0`/`hc1`/`hc2`/`hc3`/`cluster`/`conley`), `--weights`, `--clusters`, `--coords`, `--cutoff` (`0`), `--conley-kernel` (`bartlett`; `bartlett`/`uniform`), `--conley-metric` (`euclidean`; `euclidean`/`haversine`), `--time-col`, `--time-cutoff` (`0`, `>=0`), `--conley-psd` (`true`), `--collinearity` (`omit`; `omit`/`error`), `--conf-level` (`0.95`, `(0,1)`) | Produces `RegModel`; plot |
-| [estimate.regression.lasso](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_cross.jl) | `frdc estimate regression lasso` | `--data` (REQ), `--depvar` (REQ), `--indepvars`, `--intercept` (`false`), `--lambda` (`cv`), `--nlambda` (`100`, `>=1`), `--lambda-min-ratio` (`0.0001`, `>0`), `--selection` (`cv`; `cv`/`aic`/`bic`/`ebic`), `--cv` (`kfold`; `kfold`/`timeseries`), `--nfolds` (`10`, `>=1`), `--standardize` (`true`), `--tol` (`1e-9`, `>0`), `--maxit` (`100000`, `>=1`), `--adaptive` (`false`), `--adaptive-gamma` (`1`), `--post` (`false`) | Produces handle; plot |
-| [estimate.regression.ridge](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_cross.jl) | `frdc estimate regression ridge` | `--data` (REQ), `--depvar` (REQ), `--indepvars`, `--intercept` (`false`), `--lambda` (`cv`), `--nlambda` (`100`, `>=1`), `--lambda-min-ratio` (`0.0001`, `>0`), `--selection` (`cv`; `cv`/`aic`/`bic`/`ebic`), `--cv` (`kfold`; `kfold`/`timeseries`), `--nfolds` (`10`, `>=1`), `--standardize` (`true`), `--tol` (`1e-9`, `>0`), `--maxit` (`100000`, `>=1`) | Produces handle; plot |
-| [estimate.regression.elastic-net](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_cross.jl) | `frdc estimate regression elastic-net` | `--data` (REQ), `--depvar` (REQ), `--indepvars`, `--intercept` (`false`), `--alpha` (`0.5`, `[0,1]`), `--lambda` (`cv`), `--nlambda` (`100`, `>=1`), `--lambda-min-ratio` (`0.0001`, `>0`), `--selection` (`cv`; `cv`/`aic`/`bic`/`ebic`), `--cv` (`kfold`; `kfold`/`timeseries`), `--nfolds` (`10`, `>=1`), `--standardize` (`true`), `--tol` (`1e-9`, `>0`), `--maxit` (`100000`, `>=1`), `--adaptive` (`false`), `--adaptive-gamma` (`1`), `--post` (`false`) | Produces handle; plot |
-| [select.variables](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_panel_gmm.jl) | `frdc select variables` | `--data` (REQ), `--depvar` (REQ), `--indepvars`, `--intercept` (`true`), `--method` (`bidirectional`; `forward`/`backward`/`bidirectional`/`best_subset`/`gets`), `--criterion` (`pvalue`; `pvalue`/`aic`/`bic`), `--p-enter` (`0.05`, `(0,1)`), `--p-remove` (`0.1`, `(0,1)`), `--p-gets` (`0.05`, `(0,1)`), `--diag-level` (`0.05`, `(0,1)`), `--bg-lags` (`1`, `>=1`), `--keep` (`array_int`, 1-based) | Produces handle; plot |
+| [estimate.regression.reg](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_cross.jl) | `frdc estimate regression reg` | `--data` (REQ), `--depvar` (REQ), `--indepvars`, `--intercept` (`true`), `--cov-type` (`hc1`; `ols`/`hc0`/`hc1`/`hc2`/`hc3`/`cluster`/`conley`), `--weights`, `--clusters`, `--coords`, `--cutoff` (`0`), `--conley-kernel` (`bartlett`; `bartlett`/`uniform`), `--conley-metric` (`euclidean`; `euclidean`/`haversine`), `--time-col`, `--time-cutoff` (`0`, `>=0`), `--conley-psd` (`true`), `--collinearity` (`omit`; `omit`/`error`), `--conf-level` (`0.95`, `(0,1)`) | Produces `RegModel`; plot |
+| [estimate.regression.lasso](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_cross.jl) | `frdc estimate regression lasso` | `--data` (REQ), `--depvar` (REQ), `--indepvars`, `--intercept` (`false`), `--lambda` (`cv`), `--nlambda` (`100`, `>=1`), `--lambda-min-ratio` (`0.0001`, `>0`), `--selection` (`cv`; `cv`/`aic`/`bic`/`ebic`), `--cv` (`kfold`; `kfold`/`timeseries`), `--nfolds` (`10`, `>=1`), `--standardize` (`true`), `--tol` (`1e-9`, `>0`), `--maxit` (`100000`, `>=1`), `--adaptive` (`false`), `--adaptive-gamma` (`1`), `--post` (`false`) | Produces handle; plot |
+| [estimate.regression.ridge](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_cross.jl) | `frdc estimate regression ridge` | `--data` (REQ), `--depvar` (REQ), `--indepvars`, `--intercept` (`false`), `--lambda` (`cv`), `--nlambda` (`100`, `>=1`), `--lambda-min-ratio` (`0.0001`, `>0`), `--selection` (`cv`; `cv`/`aic`/`bic`/`ebic`), `--cv` (`kfold`; `kfold`/`timeseries`), `--nfolds` (`10`, `>=1`), `--standardize` (`true`), `--tol` (`1e-9`, `>0`), `--maxit` (`100000`, `>=1`) | Produces handle; plot |
+| [estimate.regression.elastic-net](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_cross.jl) | `frdc estimate regression elastic-net` | `--data` (REQ), `--depvar` (REQ), `--indepvars`, `--intercept` (`false`), `--alpha` (`0.5`, `[0,1]`), `--lambda` (`cv`), `--nlambda` (`100`, `>=1`), `--lambda-min-ratio` (`0.0001`, `>0`), `--selection` (`cv`; `cv`/`aic`/`bic`/`ebic`), `--cv` (`kfold`; `kfold`/`timeseries`), `--nfolds` (`10`, `>=1`), `--standardize` (`true`), `--tol` (`1e-9`, `>0`), `--maxit` (`100000`, `>=1`), `--adaptive` (`false`), `--adaptive-gamma` (`1`), `--post` (`false`) | Produces handle; plot |
+| [select.variables](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_panel_gmm.jl) | `frdc select variables` | `--data` (REQ), `--depvar` (REQ), `--indepvars`, `--intercept` (`true`), `--method` (`bidirectional`; `forward`/`backward`/`bidirectional`/`best_subset`/`gets`), `--criterion` (`pvalue`; `pvalue`/`aic`/`bic`), `--p-enter` (`0.05`, `(0,1)`), `--p-remove` (`0.1`, `(0,1)`), `--p-gets` (`0.05`, `(0,1)`), `--diag-level` (`0.05`, `(0,1)`), `--bg-lags` (`1`, `>=1`), `--keep` (`array_int`, 1-based) | Produces handle; plot |
 
 # Examples
 

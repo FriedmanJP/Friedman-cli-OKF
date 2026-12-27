@@ -2,20 +2,27 @@
 type: Feature
 title: "Instrumental Variables, GMM, Simulated Method of Moments, SUR, and 3SLS Systems"
 description: "Single-equation k-class IV (2SLS, LIML, Fuller), Hansen GMM and simulated method of moments, Lanne-Luoto non-Gaussian SVAR GMM with moment selection, PVAR Andrews-Lu MMSC, and SUR/3SLS equation systems."
-resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_panel_gmm.jl
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_panel_gmm.jl
 tags: [regression, iv, 2sls, liml, gmm, smm, sur, 3sls, lanne-luoto, mmsc]
-generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:20:00Z" }
+generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:44:00Z" }
 verified:
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:47:22Z" }
+  - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:45:00Z" }
 sources:
   - id: src-reg-cross
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_cross.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_cross.jl
     title: "Friedman-cli src/pillars/regression_cross.jl source"
   - id: src-reg-panel-gmm
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_panel_gmm.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_panel_gmm.jl
     title: "Friedman-cli src/pillars/regression_panel_gmm.jl source"
+  - id: src-post-est-helpers
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/post_estimation_helpers.jl
+    title: "Friedman-cli src/pillars/post_estimation_helpers.jl source"
+  - id: mem-systems-types
+    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/5581f91e/src/regression/systems/types.jl
+    title: "MacroEconometricModels.jl src/regression/systems/types.jl"
   - id: doc-datasets
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/reference/presets-and-datasets.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/reference/presets-and-datasets.md
     title: "Friedman-cli presets and bundled datasets reference"
 ---
 
@@ -23,20 +30,20 @@ Endogenous single-equation regression uses `estimate.regression.iv` when instrum
 
 When moments cannot be evaluated analytically, `estimate.regression.smm` simulates `ar1` (default), `ma1`, or `normal_iid` processes with common random numbers (`--sim-ratio`, `--burn`, `--moment-lags`).[^src-reg-panel-gmm] For structural time-series identification via higher-order moments, `estimate.regression.lanne-luoto-gmm` and `select.gmm-moments` accept either a saved `VARModel` (`--handle`) or raw multivariate `--data` (fitting a VAR automatically when `--handle` is omitted) and identify `b_model` or `a_model` shocks using `msc_rmsc` (default), `rmsc_seq`, or `none` moment selection.[^src-reg-panel-gmm] On saved `PVARModel` handles from [PVAR and SVARMA](../multivariate/pvar-svarma.md), `select.gmm-mmsc` reports Andrews-Lu MMSC-AIC/BIC/HQIC lag and moment criteria (`--hq-criterion 2.1`).[^src-reg-panel-gmm]
 
-Multi-equation linear systems split into `estimate.regression.sur` (Zellner Feasible GLS with optional `--iterate` to MLE and linear cross-equation restrictions `--restrict '{"R":[[...]],"q":[...]}'`) for exogenous regressors with correlated disturbances, and `estimate.regression.3sls` for simultaneous equations requiring `--instrument-cols` either as a flat `common` list or per-equation nested arrays under `--instruments perequation`.[^src-reg-cross] All eight ops except `select.gmm-mmsc` produce serializable handles and support `plot`, and `:mroz` provides classic female labor-supply IV instruments alongside `:nile` for SMM time-series benchmarks.[^doc-datasets]
+Multi-equation linear systems split into `estimate.regression.sur` (Zellner Feasible GLS with optional `--iterate` to MLE and linear cross-equation restrictions `--restrict '{"R":[[...]],"q":[...]}'`) for exogenous regressors with correlated disturbances, and `estimate.regression.3sls` for simultaneous equations requiring `--instrument-cols` either as a flat `common` list or per-equation nested arrays under `--instruments perequation`.[^src-reg-cross] In `frdc` v2.1.1 (`MacroEconometricModels` `v2.2.2`), both `SURModel` and `ThreeSLSModel` support `predict` (in-sample 0-arg `m.fitted` and out-of-sample multi-equation JSON array-of-matrices `--newdata '[[[...]], [[...]]]'` via `_pe_load_system_newdata` in `src/pillars/post_estimation_helpers.jl`) and `report --conf-level`.[^src-post-est-helpers][^mem-systems-types] All eight ops except `select.gmm-mmsc` produce serializable handles and support `plot`, and `:mroz` provides classic female labor-supply IV instruments alongside `:nile` for SMM time-series benchmarks.[^doc-datasets]
 
 # Operations and options
 
 | Operation (`op.id`) | CLI command | Key flags (defaults, choices, bounds) | Handle / Plot |
 | :--- | :--- | :--- | :--- |
-| [estimate.regression.iv](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_cross.jl) | `frdc estimate regression iv` | `--data` (REQ), `--depvar` (REQ), `--exog` (`[]`), `--endog` (REQ), `--instruments` (REQ), `--intercept` (`true`), `--method` (`tsls`; `tsls`/`2sls`/`liml`/`fuller`/`kclass`), `--k-class`, `--fuller-a` (`1`), `--cov-type` (`hc1`; `ols`/`hc0`/`hc1`/`hc2`/`hc3`/`cluster`), `--clusters`, `--conf-level` (`0.95`, `(0,1)`) | Produces handle; plot |
-| [estimate.regression.gmm](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_panel_gmm.jl) | `frdc estimate regression gmm` | `--data` (REQ), `--depvar` (REQ), `--moment-spec` (`linear_iv`; `linear_iv`/`poisson`/`logit`/`mean_var`), `--indepvars`, `--instruments`, `--intercept` (`true`), `--theta0`, `--weighting` (`two_step`; `identity`/`optimal`/`two_step`/`iterated`/`cue`), `--max-iter` (`100`, `>=1`), `--tol` (`>0`), `--hac` (`true`), `--bandwidth` (`0`, `>=0`), `--bounds` (JSON), `--endogenous` (`array_int`), `--conf-level` (`0.95`, `(0,1)`) | Produces handle; plot |
-| [estimate.regression.smm](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_panel_gmm.jl) | `frdc estimate regression smm` | `--data` (REQ), `--cols`, `--model` (`ar1`; `ar1`/`ma1`/`normal_iid`), `--moment-lags` (`2`, `>=1`), `--theta0`, `--sim-ratio` (`5`, `>=1`), `--burn` (`100`, `>=0`), `--weighting` (`two_step`; `identity`/`two_step`/`iterated`), `--bounds` (JSON), `--hac` (`true`), `--bandwidth` (`0`, `>=0`), `--max-iter` (`1000`, `>=1`), `--tol` (`>0`) | Produces handle; plot |
-| [estimate.regression.lanne-luoto-gmm](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_panel_gmm.jl) | `frdc estimate regression lanne-luoto-gmm` | `--handle` or `--data`, `--cols`, `--lags` (`>=1`), `--check-stability` (`true`), `--form` (`b_model`; `b_model`/`a_model`), `--weighting` (`two_step`; `two_step`/`iterated`/`cue`), `--asym-pairs` (JSON), `--sym-pairs` (JSON), `--moment-selection` (`msc_rmsc`; `msc_rmsc`/`rmsc_seq`/`none`), `--kernel` (`bartlett`), `--bandwidth` (`auto`), `--max-iter` (`100`, `>=1`), `--tol` (`1e-7`, `>0`), `--n-starts` (`5`, `>=1`), `--shock-names` | Produces handle; plot |
-| [estimate.regression.sur](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_cross.jl) | `frdc estimate regression sur` | `--data` (REQ), `--equations` (REQ, JSON array of `{depvar,indepvars,name?,intercept?}`), `--intercept` (`true`), `--iterate` (`false`), `--max-iter` (`100`, `>=1`), `--tol` (`>0`), `--restrict` (JSON `{R,q}`), `--eqnames`, `--conf-level` (`0.95`, `(0,1)`) | Produces handle; plot |
-| [estimate.regression.3sls](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_cross.jl) | `frdc estimate regression 3sls` | `--data` (REQ), `--equations` (REQ, JSON), `--instrument-cols` (REQ, JSON), `--intercept` (`true`), `--instruments` (`common`; `common`/`perequation`), `--eqnames`, `--conf-level` (`0.95`, `(0,1)`) | Produces handle; plot |
-| [select.gmm-moments](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_panel_gmm.jl) | `frdc select gmm-moments` | `--handle` or `--data`, `--cols`, `--lags` (`>=1`), `--check-stability` (`true`), `--form` (`b_model`; `b_model`/`a_model`), `--weighting` (`two_step`; `two_step`/`iterated`/`cue`), `--method` (`msc_rmsc`; `msc_rmsc`/`rmsc_seq`), `--kernel` (`bartlett`), `--bandwidth` (`auto`), `--alpha` (`0.05`, `(0,1)`), `--max-iter` (`100`, `>=1`), `--tol` (`1e-7`, `>0`), `--n-starts` (`5`, `>=1`), `--fixed-sym-pairs`, `--fixed-asym-pairs` | Produces handle; plot |
-| [select.gmm-mmsc](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_panel_gmm.jl) | `frdc select gmm-mmsc` | `--handle` (REQ, `PVARModel`), `--hq-criterion` (`2.1`) | Table only; no plot |
+| [estimate.regression.iv](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_cross.jl) | `frdc estimate regression iv` | `--data` (REQ), `--depvar` (REQ), `--exog` (`[]`), `--endog` (REQ), `--instruments` (REQ), `--intercept` (`true`), `--method` (`tsls`; `tsls`/`2sls`/`liml`/`fuller`/`kclass`), `--k-class`, `--fuller-a` (`1`), `--cov-type` (`hc1`; `ols`/`hc0`/`hc1`/`hc2`/`hc3`/`cluster`), `--clusters`, `--conf-level` (`0.95`, `(0,1)`) | Produces handle; plot |
+| [estimate.regression.gmm](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_panel_gmm.jl) | `frdc estimate regression gmm` | `--data` (REQ), `--depvar` (REQ), `--moment-spec` (`linear_iv`; `linear_iv`/`poisson`/`logit`/`mean_var`), `--indepvars`, `--instruments`, `--intercept` (`true`), `--theta0`, `--weighting` (`two_step`; `identity`/`optimal`/`two_step`/`iterated`/`cue`), `--max-iter` (`100`, `>=1`), `--tol` (`>0`), `--hac` (`true`), `--bandwidth` (`0`, `>=0`), `--bounds` (JSON), `--endogenous` (`array_int`), `--conf-level` (`0.95`, `(0,1)`) | Produces handle; plot |
+| [estimate.regression.smm](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_panel_gmm.jl) | `frdc estimate regression smm` | `--data` (REQ), `--cols`, `--model` (`ar1`; `ar1`/`ma1`/`normal_iid`), `--moment-lags` (`2`, `>=1`), `--theta0`, `--sim-ratio` (`5`, `>=1`), `--burn` (`100`, `>=0`), `--weighting` (`two_step`; `identity`/`two_step`/`iterated`), `--bounds` (JSON), `--hac` (`true`), `--bandwidth` (`0`, `>=0`), `--max-iter` (`1000`, `>=1`), `--tol` (`>0`) | Produces handle; plot |
+| [estimate.regression.lanne-luoto-gmm](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_panel_gmm.jl) | `frdc estimate regression lanne-luoto-gmm` | `--handle` or `--data`, `--cols`, `--lags` (`>=1`), `--check-stability` (`true`), `--form` (`b_model`; `b_model`/`a_model`), `--weighting` (`two_step`; `two_step`/`iterated`/`cue`), `--asym-pairs` (JSON), `--sym-pairs` (JSON), `--moment-selection` (`msc_rmsc`; `msc_rmsc`/`rmsc_seq`/`none`), `--kernel` (`bartlett`), `--bandwidth` (`auto`), `--max-iter` (`100`, `>=1`), `--tol` (`1e-7`, `>0`), `--n-starts` (`5`, `>=1`), `--shock-names` | Accepts/produces handle; plot |
+| [estimate.regression.sur](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_cross.jl) | `frdc estimate regression sur` | `--data` (REQ), `--equations` (REQ, JSON array of `{depvar,indepvars,name?,intercept?}`), `--intercept` (`true`), `--iterate` (`false`), `--max-iter` (`100`, `>=1`), `--tol` (`>0`), `--restrict` (JSON `{R,q}`), `--eqnames`, `--conf-level` (`0.95`, `(0,1)`) | Produces handle; plot |
+| [estimate.regression.3sls](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_cross.jl) | `frdc estimate regression 3sls` | `--data` (REQ), `--equations` (REQ, JSON), `--instrument-cols` (REQ, JSON), `--intercept` (`true`), `--instruments` (`common`; `common`/`perequation`), `--eqnames`, `--conf-level` (`0.95`, `(0,1)`) | Produces handle; plot |
+| [select.gmm-moments](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_panel_gmm.jl) | `frdc select gmm-moments` | `--handle` or `--data`, `--cols`, `--lags` (`>=1`), `--check-stability` (`true`), `--form` (`b_model`; `b_model`/`a_model`), `--weighting` (`two_step`; `two_step`/`iterated`/`cue`), `--method` (`msc_rmsc`; `msc_rmsc`/`rmsc_seq`), `--kernel` (`bartlett`), `--bandwidth` (`auto`), `--alpha` (`0.05`, `(0,1)`), `--max-iter` (`100`, `>=1`), `--tol` (`1e-7`, `>0`), `--n-starts` (`5`, `>=1`), `--fixed-sym-pairs`, `--fixed-asym-pairs` | Accepts/produces handle; plot |
+| [select.gmm-mmsc](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_panel_gmm.jl) | `frdc select gmm-mmsc` | `--handle` (REQ, `PVARModel`), `--hq-criterion` (`2.1`) | Table only; no plot |
 
 # Examples
 
@@ -71,4 +78,6 @@ frdc estimate regression sur --data :stackloss \
 
 [^src-reg-cross]: Friedman-cli src/pillars/regression_cross.jl source
 [^src-reg-panel-gmm]: Friedman-cli src/pillars/regression_panel_gmm.jl source
+[^src-post-est-helpers]: Friedman-cli src/pillars/post_estimation_helpers.jl source
+[^mem-systems-types]: MacroEconometricModels.jl src/regression/systems/types.jl
 [^doc-datasets]: Friedman-cli presets and bundled datasets reference

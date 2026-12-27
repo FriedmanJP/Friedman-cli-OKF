@@ -2,23 +2,23 @@
 type: Feature
 title: "Vector Error Correction, Cointegrating Rank Selection, and Structural VECM"
 description: "Johansen reduced-rank and Engle-Granger VECM estimation, sequential trace/max-eigenvalue rank selection, and permanent-transitory Structural VEC (KPSW/Gonzalo-Ng) identification."
-resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_estimate.jl
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_estimate.jl
 tags: [vecm, svec, cointegration, johansen, engle-granger, kpsw, multivariate, frdc]
 generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:20:00Z" }
 verified:
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:47:07Z" }
 sources:
   - id: pillar-mve
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_estimate.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_estimate.jl
     title: "Friedman-cli src/pillars/multivariate_estimate.jl"
   - id: pillar-mvf
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_factor_select.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_factor_select.jl
     title: "Friedman-cli src/pillars/multivariate_factor_select.jl"
   - id: pillar-mvi
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_identify.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_identify.jl
     title: "Friedman-cli src/pillars/multivariate_identify.jl"
   - id: doc-recipes
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/recipes.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/recipes.md
     title: "Friedman-cli Canonical Agent Recipes"
 ---
 
@@ -34,9 +34,9 @@ To separate $n - r$ permanent common-trend shocks from $r$ transitory shocks who
 
 | Operation | CLI invocation | Options (exact `--kebab-case`, type, default, choices/bounds) | Upstream / Handle & Plot |
 |---|---|---|---|
-| [estimate.multivariate.vecm](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_estimate.jl) | `frdc estimate multivariate vecm` | `--data` (`handle`, **req**); `--cols` (`array_string`); `--frequency` (`symbol`, `quarterly`, 8 freq choices); `--date-col` (`string`); `--lags` (`int`, `2`, `>=1`, levels order); `--rank` (`string`, `auto`, `'auto'` or int `>=0`); `--deterministic` (`symbol`, `constant`, `none\|constant\|unrestricted_constant\|trend\|unrestricted_trend`); `--method` (`symbol`, `johansen`, `johansen\|engle_granger`); `--significance` (`float`, `0.05`, `(0,1)`) | `estimate_vecm` · produces `VECMModel` handle, `supports_plot=true` |
-| [identify.svec](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_identify.jl) | `frdc identify svec` | `--handle` (`handle`, **req**, `VECMModel`); `--shock-names` (`array_string`); `--long-run-zeros` (`json`, $n\times n$ pattern on $\Xi B_0$, `null`/`"NaN"`=free); `--short-run-zeros` (`json`, $n\times n$ pattern on $B_0$, `null`/`"NaN"`=free); `--n-starts` (`int`, `5`, `>=1`); `--max-iter` (`int`, `400`, `>=1`) | `identify_svec` · produces `SVECResult` handle, `supports_plot=true` |
-| [select.vecm-rank](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/multivariate_factor_select.jl) | `frdc select vecm-rank` | `--data` (`handle`, **req**); `--cols` (`array_string`); `--frequency` (`symbol`, `quarterly`, 8 freq choices); `--date-col` (`string`); `--lags` (`int`, `2`, `>=1`, levels order); `--criterion` (`symbol`, `trace`, `trace\|max_eigen`); `--significance` (`float`, `0.05`, `(0,1)`); `--deterministic` (`symbol`, `constant`, `none\|constant\|trend`) | `select_vecm_rank` · tabular output only (`produces_handle=false`, `supports_plot=false`) |
+| [estimate.multivariate.vecm](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_estimate.jl) | `frdc estimate multivariate vecm` | `--data` (`handle`, **req**); `--cols` (`array_string`); `--frequency` (`symbol`, `quarterly`, 8 freq choices); `--date-col` (`string`); `--lags` (`int`, `2`, `>=1`, levels order); `--rank` (`string`, `auto`, `'auto'` or int `>=0`); `--deterministic` (`symbol`, `constant`, `none\|constant\|unrestricted_constant\|trend\|unrestricted_trend`); `--method` (`symbol`, `johansen`, `johansen\|engle_granger`); `--significance` (`float`, `0.05`, `(0,1)`) | `estimate_vecm` · produces `VECMModel` handle, `supports_plot=true` |
+| [identify.svec](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_identify.jl) | `frdc identify svec` | `--handle` (`handle`, **req**, `VECMModel`); `--shock-names` (`array_string`); `--long-run-zeros` (`json`, $n\times n$ pattern on $\Xi B_0$, `null`/`"NaN"`=free); `--short-run-zeros` (`json`, $n\times n$ pattern on $B_0$, `null`/`"NaN"`=free); `--n-starts` (`int`, `5`, `>=1`); `--max-iter` (`int`, `400`, `>=1`) | `identify_svec` · produces `SVECResult` handle, `supports_plot=true` |
+| [select.vecm-rank](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_factor_select.jl) | `frdc select vecm-rank` | `--data` (`handle`, **req**); `--cols` (`array_string`); `--frequency` (`symbol`, `quarterly`, 8 freq choices); `--date-col` (`string`); `--lags` (`int`, `2`, `>=1`, levels order); `--criterion` (`symbol`, `trace`, `trace\|max_eigen`); `--significance` (`float`, `0.05`, `(0,1)`); `--deterministic` (`symbol`, `constant`, `none\|constant\|trend`) | `select_vecm_rank` · tabular output only (`produces_handle=false`, `supports_plot=false`) |
 
 # Examples
 

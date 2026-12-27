@@ -2,17 +2,17 @@
 type: Feature
 title: "Kernel Regression, LOWESS, Kernel Density Estimation, VIF, and Influence Diagnostics"
 description: "Univariate kernel density estimation (Silverman/Sheather-Jones), Nadaraya-Watson and local-polynomial kernel regression, Cleveland robust LOWESS smoothing, and post-estimation VIF and Belsley-Kuh-Welsch influence diagnostics."
-resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_cross.jl
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_cross.jl
 tags: [regression, nonparametric, kde, kernel-regression, lowess, vif, influence, cooks-d]
 generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:20:00Z" }
 verified:
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:47:22Z" }
 sources:
   - id: src-reg-cross
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_cross.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_cross.jl
     title: "Friedman-cli src/pillars/regression_cross.jl source"
   - id: src-reg-panel-gmm
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_panel_gmm.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_panel_gmm.jl
     title: "Friedman-cli src/pillars/regression_panel_gmm.jl source"
 ---
 
@@ -24,11 +24,11 @@ The two regression diagnostic ops consume fitted `RegModel` handles saved by `es
 
 | Operation (`op.id`) | CLI command | Key flags (defaults, choices, bounds) | Handle / Plot |
 | :--- | :--- | :--- | :--- |
-| [estimate.regression.kde](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_cross.jl) | `frdc estimate regression kde` | `--data` (REQ), `--col` (default col 1), `--kernel` (`gaussian`; `gaussian`/`epanechnikov`/`triangular`/`uniform`), `--bw` (`silverman`; `silverman`/`sj`/float), `--npoints` (`512`, `>=1`), `--cut` (`3`, `>0`) | Produces handle; plot |
-| [estimate.regression.kernel-reg](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_cross.jl) | `frdc estimate regression kernel-reg` | `--data` (REQ), `--depvar` (REQ), `--indepvar` (default col 2), `--method` (`ll`; `nw`/`ll`/`lp`), `--degree` (`1`, `>=0`), `--bw` (`cv`; `cv`/`rot`/float), `--kernel` (`gaussian`; `gaussian`/`epanechnikov`/`triangular`/`uniform`) | Produces handle; plot |
-| [estimate.regression.lowess](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_cross.jl) | `frdc estimate regression lowess` | `--data` (REQ), `--depvar` (REQ), `--indepvar` (default col 2), `--span` (`0.6666666666666666`, `(0,1]`), `--iter` (`3`, `>=1`), `--delta` (`>=0`) | Produces handle; plot |
-| [regression.vif](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_panel_gmm.jl) | `frdc regression vif` | `--handle` (REQ, `RegModel`) | Table only; no plot |
-| [regression.influence](https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/regression_panel_gmm.jl) | `frdc regression influence` | `--handle` (REQ, `RegModel`) | Produces handle; plot |
+| [estimate.regression.kde](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_cross.jl) | `frdc estimate regression kde` | `--data` (REQ), `--col` (default col 1), `--kernel` (`gaussian`; `gaussian`/`epanechnikov`/`triangular`/`uniform`), `--bw` (`silverman`; `silverman`/`sj`/float), `--npoints` (`512`, `>=1`), `--cut` (`3`, `>0`) | Produces handle; plot |
+| [estimate.regression.kernel-reg](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_cross.jl) | `frdc estimate regression kernel-reg` | `--data` (REQ), `--depvar` (REQ), `--indepvar` (default col 2), `--method` (`ll`; `nw`/`ll`/`lp`), `--degree` (`1`, `>=0`), `--bw` (`cv`; `cv`/`rot`/float), `--kernel` (`gaussian`; `gaussian`/`epanechnikov`/`triangular`/`uniform`) | Produces handle; plot |
+| [estimate.regression.lowess](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_cross.jl) | `frdc estimate regression lowess` | `--data` (REQ), `--depvar` (REQ), `--indepvar` (default col 2), `--span` (`0.6666666666666666`, `(0,1]`), `--iter` (`3`, `>=1`), `--delta` (`>=0`) | Produces handle; plot |
+| [regression.vif](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_panel_gmm.jl) | `frdc regression vif` | `--handle` (REQ, `RegModel`) | Table only; no plot |
+| [regression.influence](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/regression_panel_gmm.jl) | `frdc regression influence` | `--handle` (REQ, `RegModel`) | Produces handle; plot |
 
 # Examples
 

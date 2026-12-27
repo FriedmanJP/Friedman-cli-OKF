@@ -1,33 +1,40 @@
 ---
 type: Feature
-title: "Tri-Backend Publication Tables, AEA/BibTeX Citations, and Headless 309-Type SVG/PNG/PDF/HTML Plotting"
-description: "Polymorphic text, LaTeX, and HTML reporting with domain-adaptive CI defaults and 0-based IRF horizon parity, AEA/BibTeX citation emission, and headless 309-dispatch SVG, PNG, PDF, and HTML plotting with --describe and --batch modes."
-resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/reporting.jl
+title: "Tri-Backend Publication Tables, AEA/BibTeX Citations, and Headless 348-Type SVG/PNG/PDF/HTML Plotting"
+description: "Polymorphic text, LaTeX, and HTML reporting with domain-adaptive CI defaults and 0-based IRF horizon parity, AEA/BibTeX citation emission, and headless 348-dispatch SVG, PNG, PDF, and HTML plotting with --describe and --batch modes."
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/reporting.jl
 tags: [infrastructure, reporting, plotting, latex, bibtex, svg, png, pdf, html, describe, batch]
-generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:47:25Z" }
+generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:05:00Z" }
 verified:
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:47:25Z" }
+  - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:45:00Z" }
 sources:
   - id: src-reporting
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/reporting.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/reporting.jl
     title: "Friedman-cli reporting pillar handlers"
   - id: src-plotting
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/plotting.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/plotting.jl
     title: "Friedman-cli plotting pillar handler"
   - id: src-plot-adapter
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/plotting/plot_adapter.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/plotting/plot_adapter.jl
     title: "Friedman-cli AST-synthesized plot adapter"
+  - id: src-plot-transforms
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/plotting/plot_transforms.jl
+    title: "Friedman-cli pre-render plot transforms and relabeling"
+  - id: src-render
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/output/render.jl
+    title: "Friedman-cli tri-backend and columnar text renderer"
   - id: src-confint
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/output/confint_views.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/output/confint_views.jl
     title: "Friedman-cli confidence-interval view conventions"
   - id: src-report-norm
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/output/report_normalize.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/output/report_normalize.jl
     title: "Friedman-cli 0-based IRF report normalizer"
   - id: docs-contract
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/agent-contract.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/agent-contract.md
     title: "Friedman-cli Agent Contract"
   - id: docs-arch
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/internals/architecture.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/internals/architecture.md
     title: "Friedman-cli Runtime Architecture"
 ---
 
@@ -37,20 +44,22 @@ This concept spans the `reporting` pillar (`0x0200`: `report`, `report.refs`) an
 
 | Operation | CLI Command | `upstream_fn` | Key Flags, Choices, Defaults & Bounds |
 |---|---|---|---|
-| `report` | `frdc report` | `report` | `--handle*` (`handle`), `--backend` (`symbol{text,latex,html}`; defaults to global `--format` when `text\|latex\|html`, else `text`), `--conf-level` (`float`, in `(0, 1)`), `--repro` (`bool`), `--max-rows` (`int`). Note `--max-rows` shadows the global flag. |
-| `report.refs` | `frdc report refs` | `refs` | `--handle` (`handle`) **xor** `--key` (`string`, e.g., `johansen`), `--format` (`symbol{text,bibtex,latex,html} = 'text'`). Supplying neither raises `usage/missing-required`, both raises `usage/conflicting-options`, unknown key/handle raises `data/unknown-ref` (exit `3`). When `--format bibtex`, `reports["text"]` mirrors the BibTeX payload. Put global `--format`/`--out-format` before `report refs`. |
+| `report` | `frdc report` | `report` | `--handle*` (`handle`), `--backend` (`symbol{text,latex,html}`; defaults to global `--format` when `text\|latex\|html`, else `text`), `--conf-level` (`float`, in `(0, 1)`), `--repro` (`bool`), `--max-rows` (`int`). Passing leading `--out-format text` mirrors verbatim body output into `reports["text"]` across `text\|latex\|html`. Note `--max-rows` shadows the global flag. |
+| `report.refs` | `frdc report refs` | `refs` | `--handle` (`handle`) **xor** `--key` (`string`, e.g., `johansen`), `--format` (`symbol{text,bibtex,latex,html} = 'text'`). Supplying neither raises `usage/missing-required`, both raises `usage/conflicting-options`, unknown key/handle raises `data/unknown-ref` (exit `3`). When `--format bibtex` or leading `--out-format text`, `reports["text"]` mirrors the verbatim body across `text\|latex\|html\|bibtex`. Put global `--format`/`--out-format` before `report refs`. |
 
-## Domain-adaptive CI defaults and 0-based IRF parity
+## Domain-adaptive CI defaults, text rendering, and 0-based IRF parity
 
 - **`95%` default** (`22` frequentist regression/VAR/LP coefficient-table ops; `--conf-level` overrides).[^docs-contract][^src-confint]
 - **`68%` default** (`10` macro/spectral/threshold/Bai-Perron/Bayesian ops: `spectral.{acf,ccf,density,pacf,periodogram}`, `estimate.timeseries.{setar,threshold}`, `identify.robust-bayes`, `structural.posterior-summary`, `test.bai-perron`).[^docs-contract]
 - **`90%` default** (`9` causal/micro ops: `estimate.regression.{did,did-event-study,did-lp,rdd}`, `math.wild-cluster`, `regression.{honest-did,irr,marginal-effects,odds-ratio}`).[^docs-contract]
 - **Delegated** (`9` ops defer to `MacroEconometricModels.jl` / `confint_views.jl`: `fevd`, `forecast.{conditional,run}`, `hd`, `irf`, `plot`, `report`, `test.cor`, `data.pool-mi`).[^docs-contract]
-- **0-based IRF horizon normalization**: `src/output/report_normalize.jl` normalizes VAR/LP IRF text reports to 0-based `h=0..H-1`, matching JSON `horizon` columns exactly.[^docs-contract][^src-report-norm]
+- **Columnar `NamedTuple` text tables & `DIDResult` dedup**: `src/output/render.jl` renders columnar `NamedTuple`/dict results directly as row-oriented aligned tables (plus LaTeX/HTML tabular backends) without `Bool[1]` array prints or `>6`-row `…` truncation, collapsing single-row multi-column objects into `Field`/`Value` pairs.[^src-render] `src/output/report_normalize.jl` normalizes IRF horizons to **0-based `0..H-1`** (`H` rows) on `VAR/SVAR/BVAR/MF-VAR/FAVAR/VECM/PVAR/data.truth` vs **`0..H`** (`H + 1` rows) on `LP`, and deduplicates identical `Dependent variable` and `Outcome` header entries on `DIDResult` text reports.[^docs-contract][^src-report-norm]
 
 # Headless plotting (`plotting` pillar, 1 op)
 
-`plot` (`frdc plot`, `upstream_fn = plot_result`, `supports_plot = true`) renders `.svg`, `.png`, `.pdf`, or interactive `.html`/`.htm` files headlessly via `plot_result`/`save_plot` and returns `ArtifactPayload(kind="plot")` with `dimensions_px` and panel metadata.[^src-plotting][^docs-contract] `src/plotting/plot_adapter.jl` uses SSOT AST synthesis across all **309** `MacroEconometricModels.plot_result` dispatches (**101** view-accepting, including delegating methods such as `BVARPosterior`, `BayesianDSGE`, and `ConstrainedOPPResult`).[^docs-arch][^src-plot-adapter]
+`plot` (`frdc plot`, `upstream_fn = plot_result`, `supports_plot = true`) renders `.svg`, `.png`, `.pdf`, or interactive `.html`/`.htm` files headlessly via `plot_result`/`save_plot` and returns `ArtifactPayload(kind="plot")` with `dimensions_px` and panel metadata.[^src-plotting][^docs-contract] `src/plotting/plot_adapter.jl` uses SSOT AST synthesis across all **348** `MacroEconometricModels.plot_result` dispatches (+39 in `MEM v2.2.2`, including explicit view overrides in `src/plotting/plot_transforms.jl` for `NowcastDFM`: `overview|heatmap|contributions`, and `NowcastBVAR`/`NowcastBridge`: `overview|heatmap`).[^docs-arch][^src-plot-adapter][^src-plot-transforms]
+
+Pre-render transforms in `src/plotting/plot_transforms.jl` also strip unestimated zero-padded `DIDResult` horizons (`iszero(se) && iszero(att)`, preserving the omitted universal reference period when `base_period != :varying`), append CI% annotations to default plot titles when omitted (renaming `DIDResult` panel `"Event Study"` to `"ATT by Event Time"`), and support `--var-labels` rename maps (`{"LRM":"Log Real Money"}`) or ordered arrays across `ImpulseResponse`, `BayesianImpulseResponse`, `LPImpulseResponse`, `FEVD`, `BayesianFEVD`, `HistoricalDecomposition`, and `BayesianHistoricalDecomposition` (plus `state_i` map entries on `KalmanSmootherResult`).[^src-plot-transforms]
 
 | Flag | Type / Default / Bounds | Upstream Kwarg / Notes |
 |---|---|---|
@@ -59,15 +68,15 @@ This concept spans the `reporting` pillar (`0x0200`: `report`, `report.refs`) an
 | `--theme` | `symbol{default,dark} = 'default'` | Visual color theme |
 | `--var`, `--shock` | `string` | Single response series or shock filter (`var`, `shock`) |
 | `--x-var`, `--y-var` | `string` | Horizontal/vertical axis variable name or 1-based index (`x`, `y`, e.g., binscatter) |
-| `--vars`, `--var-labels` | `array_string` | Variable subset (`vars`) or explicit labels (`var_labels`; check `--describe`—supported on e.g. `KalmanSmootherResult`, not `ImpulseResponse`) |
+| `--vars`, `--var-labels` | `array_string` / `json` | Variable subset (`vars`) or explicit labels (`var_labels`: ordered CSV/JSON array or JSON rename map `{"LRM":"Log Real Money"}` on supported types; check `--describe`) |
 | `--view`, `--kind`, `--group` | `string` | Named plot view (`--view` shadows global), multi-kind subtype, or panel entity name/1-based ID |
 | `--dates` | `array_string` | Calendar date labels for x-axis (`dates`) |
 | `--max-rows`, `--max-vars`, `--ncols` | `int` (`min = 1`; `ncols min = 0`) | Display caps (`--max-rows` shadows global) and subplot columns |
-| `--conf-level` | `float` | Confidence/credible band level override in `(0, 1)` |
+| `--conf-level`, `--alpha` | `float` | Confidence/credible band level or test significance level in `(0, 1)`; mutually exclusive (`usage/conflicting-options` if both are set) |
 | `--width`, `--height`, `--dpi` | `int` | Raster/vector canvas dimensions and DPI |
 | `--title` | `string` | Custom figure title |
 | `--describe` | `bool = false` | Reports `supported_kwargs`, `supported_flags`, and AST-extracted `views` without writing any file |
-| `--batch` | `json` | JSON array of per-plot spec dicts accepting `out`, `x_var`/`x`, `y_var`/`y`, and string or integer `var`/`shock`/`group` selectors |
+| `--batch` | `json` | JSON array of per-plot spec dicts accepting `out`, `x_var`/`x`, `y_var`/`y`, `alpha`, dict/list `var_labels`, and string or integer `var`/`shock`/`group` selectors |
 
 `frdc plot` also mirrors into `--save-plot` and `--plot-theme` on any handle-producing op.[^docs-contract]
 
@@ -91,6 +100,8 @@ frdc plot --handle ws.jld2#irf --batch '[{"out":"irf_1.svg","shock":1},{"out":"i
 [^src-reporting]: Friedman-cli reporting pillar handlers
 [^src-plotting]: Friedman-cli plotting pillar handler
 [^src-plot-adapter]: Friedman-cli AST-synthesized plot adapter
+[^src-plot-transforms]: Friedman-cli pre-render plot transforms and relabeling
+[^src-render]: Friedman-cli tri-backend and columnar text renderer
 [^src-confint]: Friedman-cli confidence-interval view conventions
 [^src-report-norm]: Friedman-cli 0-based IRF report normalizer
 [^docs-contract]: Friedman-cli Agent Contract

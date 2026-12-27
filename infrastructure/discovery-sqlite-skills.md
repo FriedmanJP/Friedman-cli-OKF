@@ -2,41 +2,48 @@
 type: Feature
 title: "Zero-Boot FRDCACHE v3 Schema Discovery, SQLite+FTS5 Concept Search, and Offline Agent Skills"
 description: "Progressive 3-depth Draft 2020-12 schema introspection, 48-byte FRDCACHE v3 binary pack loading, unified SQLite 3.55.0 FTS5 concept and alias search with virtual-ID self-healing, and offline 5-file Agent Skill printing and installation."
-resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/core_handle.jl
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/core_handle.jl
 tags: [infrastructure, discovery, schema, frdcache, sqlite, fts5, skills, control]
-generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:20:00Z" }
+generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:44:00Z" }
 verified:
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:47:25Z" }
+  - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:45:00Z" }
 sources:
   - id: src-core-handle
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/pillars/core_handle.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/core_handle.jl
     title: "Friedman-cli core/control op handlers source"
   - id: src-embedded-docs
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/engine/embedded_docs.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/engine/embedded_docs.jl
     title: "Friedman-cli embedded docs and skills loader source"
   - id: src-sqlite-bridge
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/src/engine/sqlite_bridge.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/engine/sqlite_bridge.jl
     title: "Friedman-cli Julia SQLite C ABI bridge source"
   - id: tools-fastpath
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/tools/gen_fastpath_pack.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/tools/gen_fastpath_pack.jl
     title: "FRDCACHE v3 binary pack generator"
   - id: tools-search-db
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/tools/gen_search_db.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/tools/gen_search_db.jl
     title: "SQLite+FTS5 search catalog generator"
+  - id: tools-okf-ingest
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/tools/okf_ingest.jl
+    title: "Optional Tier-3 OKF v0.3 concept harvester"
+  - id: c-thin
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/packaging/thin_wrapper/frdc_thin.c
+    title: "C99 thin wrapper CLI fastpath source"
   - id: c-thin-h
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/packaging/thin_wrapper/frdc_thin.h
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/packaging/thin_wrapper/frdc_thin.h
     title: "C99 thin wrapper and FRDCACHE v3 header"
   - id: c-search-sqlite
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/packaging/thin_wrapper/search_sqlite.c
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/packaging/thin_wrapper/search_sqlite.c
     title: "C99 SQLite+FTS5 search engine source"
   - id: c-sqlite-h
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/packaging/thin_wrapper/sqlite3.h
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/packaging/thin_wrapper/sqlite3.h
     title: "Amalgamated SQLite 3.55.0 header"
   - id: schema-search-catalog
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/schema/search_catalog.toml
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/schema/search_catalog.toml
     title: "Search catalog TOML source"
   - id: docs-arch
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/b9d484bf/docs/src/internals/architecture.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/internals/architecture.md
     title: "Friedman-cli Runtime Architecture"
 ---
 
@@ -59,19 +66,21 @@ This concept covers the three `control` discovery and Agent Skill operations (`s
 | `40` | `4` | `uint32_t` | `pillar_count` | Registered pillar count (`12`) |
 | `44` | `4` | `uint32_t` | `reserved` | Must be `0` |
 
-`frdc_thin.c` loads the pack lazily: `--version`, `daemon.*`, `job.*`, and daemon-routed compute skip `frdc_pack_load()` entirely (`< 1 ms`), while `schema`, `--help`, `skill`, and `serve --mcp` verify exact file length (`48 + comp_len`), `magic`, `version == 3`, `reserved == 0`, and CRC-32 before decompressing with `miniz_tinfl` and parsing with `yyjson`. Corrupt packs fail cleanly with exit `6` (`env/*`).[^docs-arch]
+`frdc_thin.c` loads the pack lazily: `--version`, `daemon.*`, `job.*`, daemon-routed compute, and `schema --search`/`--concept` (both JSON and `--out-format text`) skip `frdc_pack_load()` entirely (`< 1 ms` for `--version`/`daemon.*`, `~2–3 ms` cold CLI for direct-JSON SQLite search), while Depth 0–2 `schema` (and positional arg disambiguation), `--help`, `skill`, and `serve --mcp` verify exact file length (`48 + comp_len`), `magic`, `version == 3`, `reserved == 0`, and CRC-32 before decompressing with `miniz_tinfl` and parsing with `yyjson`.[^c-thin][^docs-arch] In `schema --search` JSON mode, `bin/frdc` streams `frdc_search_query_json()` straight to stdout with zero `yyjson` re-serialization; `frdc schema --out-format text` also renders directly in C99 in `< 10 ms`.[^c-thin] Missing or corrupt packs cause `ensure_pack_loaded()` to fall back cleanly to the Julia engine (`frdc_exec_engine_direct`).[^c-thin]
 
-# SQLite `3.55.0` FTS5 catalog and virtual-ID self-healing
+# SQLite `3.55.0` FTS5 catalog, optional Tier-3 OKF search, and virtual-ID self-healing
 
-All search queries (`frdc schema --search`, virtual-ID alias self-healing, and MCP `frdc_discover`/`frdc_schema`) route through one C ABI engine (`packaging/thin_wrapper/search_sqlite.c` + amalgamated SQLite `3.55.0`): statically linked into `bin/frdc` and compiled into `lib/libfrdc_sqlite.{so,dylib,dll}` for Julia's zero-SQL bridge (`src/engine/sqlite_bridge.jl`).[^c-search-sqlite][^c-sqlite-h][^src-sqlite-bridge][^docs-arch]
+All search queries (`frdc schema --search`, `frdc schema --concept`, virtual-ID alias self-healing, and MCP `frdc_discover`/`frdc_schema`/`frdc://okf/{concept_id}`) route through one C ABI engine (`packaging/thin_wrapper/search_sqlite.c` + amalgamated SQLite `3.55.0`): statically linked into `bin/frdc` and compiled into `lib/libfrdc_sqlite.{so,dylib,dll}` for Julia's zero-SQL bridge (`src/engine/sqlite_bridge.jl`).[^c-search-sqlite][^c-sqlite-h][^src-sqlite-bridge][^docs-arch]
 
-`tools/gen_search_db.jl` compiles `schema/search_catalog.toml` into `share/frdc/frdc_search.sqlite` (configurable via `FRDC_SEARCH_DB`, `FRDC_SQLITE_LIB`, and opt-in NDJSON query logging via `FRDC_SEARCH_LOG`). In `b9d484bf`, the TOML source declares **52** concepts, **461** operations, **105** workflow edges, **1,321** acronym/alias entries, and **81** `virtual_ids`, and `gen_search_db.jl` additionally auto-harvests discriminative `ParamSpec.choices` into the `aliases` table under three `match_kind` values: `acronym`, `virtual_op`, and `param_choice`.[^schema-search-catalog][^tools-search-db] When an agent passes a common virtual ID such as `estimate.regression.ols`, `test.dm`, or `estimate.panel.fe`, the search engine returns the canonical target op plus implied-parameter guidance and an RFC 6902 `/op` patch.[^tools-search-db]
+`tools/gen_search_db.jl` compiles `schema/search_catalog.toml` into `share/frdc/frdc_search.sqlite` (configurable via `FRDC_SEARCH_DB`, `FRDC_SQLITE_LIB`, and opt-in NDJSON query logging via `FRDC_SEARCH_LOG`). In `62618d9d`, the TOML source declares **52** concepts, **461** operations, **105** workflow edges, **1,321** acronym/alias entries, and **81** `virtual_ids`, and `gen_search_db.jl` additionally auto-harvests discriminative `ParamSpec.choices` into the `aliases` table under three `match_kind` values: `acronym`, `virtual_op`, and `param_choice`.[^schema-search-catalog][^tools-search-db] When an agent passes a common virtual ID such as `estimate.regression.ols`, `test.dm`, or `estimate.panel.fe`, the search engine returns the canonical target op plus implied-parameter guidance and an RFC 6902 `/op` patch.[^tools-search-db]
+
+When `--okf-dir <path>` or `FRDC_OKF_DIR` points at an OKF v0.3 bundle directory, `tools/okf_ingest.jl` harvests non-deprecated `type: Feature` markdown cards (skipping `index.md`, `log.md`, `README.md`, `scripts/`, `site/`, and hidden directories) into optional `okf_concepts` and `okf_fts` tables inside `frdc_search.sqlite`; when unset, both tables are omitted cleanly.[^tools-okf-ingest][^tools-search-db] When present, `frdc_search_query_json` attaches `okf_matches` (with `uri = "frdc://okf/<id>"`, `domain`, `primary_ops`, `source_url`) whenever `--okf` is passed or primary matches are weak/empty, and `frdc_search_read_okf_json` serves full card markdown (`body_md`).[^c-search-sqlite][^src-sqlite-bridge]
 
 # Operations (`control` pillar, 3 ops)
 
 | Operation | CLI Command | Parameters (Flags, Type, Default, Bounds) | Behavior |
 |---|---|---|---|
-| `schema` | `frdc schema` | `--pillar` (`string`), `--op` (`string`), `--search` (`string`), `--pillars` (`string`, CSV mask or `'all'`), `--limit` (`int = 15`, `min = 1`) | Progressive 3-depth Draft 2020-12 JSON Schema discovery: Depth 0 (no args, 12 pillars & counts), Depth 1 (`--pillar`), Depth 2 (`--op`), plus FTS5 `--search`. Positional shorthand `frdc schema [<pillar>\|<op>]` accepted. |
+| `schema` | `frdc schema` | `--pillar` (`string`), `--op` (`string`), `--search` (`string`), `--pillars` (`string`, CSV mask or `'all'`), `--limit` (`int = 15`, `min = 1`), `--okf` (`bool = false`), `--concept` (`string`) | Progressive 3-depth Draft 2020-12 JSON Schema discovery: Depth 0 (no args, 12 pillars & counts), Depth 1 (`--pillar`), Depth 2 (`--op`), FTS5 `--search` (`--okf` includes Tier-3 OKF guides), and `--concept` lookup (built-in catalog or OKF card). Positional shorthand `frdc schema [<pillar>\|<op>]` accepted. |
 | `skill.install` | `frdc skill install` | `--target` (`path`, confined to `FRDC_DATA_ROOT`), `--agent` (`symbol{generic,claude,codex,antigravity,cursor} = 'generic'`), `--force` (`bool = false`) | Installs the offline 5-file Agent Skill bundle (`SKILL.md`, `references/recipes.md`, `references/structural-dsl.md`, `references/error-recovery.md`, `references/overwatch-env.md`) from repo or `FRDCACHE v3`. |
 | `skill.print` | `frdc skill print` | `--file` (`string = 'SKILL.md'`) | Prints an embedded Agent Skill Markdown file offline; accepts aliases `SKILL.md`, `skill`, `recipes`, `structural-dsl`, `error-recovery`, and `overwatch-env` (plus `.md`/`references/` forms). |
 
@@ -80,9 +89,10 @@ All three operations have `upstream_fn = null`, `accepts_handle = false`, `produ
 # Examples
 
 ```bash
-# Depth 0 -> FTS5 search -> Depth 2 full schema (zero Julia in C99 binary)
-frdc schema
-frdc schema --search "cointegration rank" --limit 10
+# Depth 0 -> FTS5 search (plus optional OKF guides) -> concept lookup -> Depth 2 full schema
+frdc schema --out-format text
+frdc schema --search "cointegration rank" --okf --limit 10
+frdc schema --concept timeseries/arima
 frdc schema --op estimate.multivariate.var
 
 # Offline Agent Skill inspection and installation
@@ -100,6 +110,8 @@ frdc skill install --agent claude --force
 [^src-sqlite-bridge]: Friedman-cli Julia SQLite C ABI bridge source
 [^tools-fastpath]: FRDCACHE v3 binary pack generator
 [^tools-search-db]: SQLite+FTS5 search catalog generator
+[^tools-okf-ingest]: Optional Tier-3 OKF v0.3 concept harvester
+[^c-thin]: C99 thin wrapper CLI fastpath source
 [^c-thin-h]: C99 thin wrapper and FRDCACHE v3 header
 [^c-search-sqlite]: C99 SQLite+FTS5 search engine source
 [^c-sqlite-h]: Amalgamated SQLite 3.55.0 header

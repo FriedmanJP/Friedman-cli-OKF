@@ -1,5 +1,11 @@
 # Bundle history
 
+## 2026-12-27
+
+* **Incremental sync (`frdc` `v2.1.1` & `MacroEconometricModels.jl` `v2.2.2`)**: Re-pinned all concept source URLs to `Friedman-cli` `62618d9d` (`v2.1.1`) and `MacroEconometricModels.jl` `5581f91e` (`v2.2.2`), keeping prior `## 2026-12-23` and `## 2026-09-28` entries intact.
+* **Runtime & infrastructure updates**: Documented bracketed JSON-array CLI flag parsing, `FRDC_FORMAT` default and `-h`/root-help guidance, universal `error.schema_ref` (`frdc://schema/<op>` or `frdc://docs/quickref`), cross-pillar flag-synonym `suggested_patch`, zero-spawn C99 incomplete-prefix diagnostics, lazy-pack direct-JSON `schema --search`, optional Tier-3 OKF SQLite ingestion (`tools/okf_ingest.jl`, `--okf`, `--concept`, MCP `frdc://okf/{concept_id}`), eager `--mode flat` (`<= 64`) startup validation, detached idempotent `daemon start` with active-socket hijack guard (`env/daemon-already-running`), C99 `daemon.*`/`schema --out-format text` fastpaths, race-free stale `.lock` pruning, `sweep` `:error` column and `warnings[]`, JLD2 v2 serialization for `LeontiefModel`/`GhoshModel` (`469` serializable types), `repro` `"unknown"` normalization, 2D JSON matrix inputs, direct `driscoll_kraay` routing, `ARCHModel` news-impact support, `348` `plot_result` dispatches (+39), `--alpha`, `--var-labels` rename maps, `Nowcast{DFM,BVAR,Bridge}` plot views, `DIDResult` horizon stripping and duplicate header deduplication, verbatim `--out-format text` `report`/`report.refs` bodies, and row-oriented columnar `NamedTuple` text tables.
+* **Two-wave `Helium XHigh` sync**: Wave 1 authors updated changed-in-meaning concepts (advancing `generated.at` to `2026-12-27T18:05:00Z`, preserving prior `verified` entries per Rule 6, omitting new `verified` per Rule 4) ahead of Wave 2 independent verification.
+
 ## 2026-12-23
 
 * **Rebuild (OKF v0.3 & upstream v2.1.0)**: Rebuilt the entire knowledge bundle from scratch against the official [Open Knowledge Format v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/dfef2d15/SPEC.md) specification (`okf-generate` skill) and upstream `Friedman-cli` (`frdc`) `v2.1.0` (commit `b9d484bf`, pinning `MacroEconometricModels.jl` `v2.2.0` commit `5b436053`).
