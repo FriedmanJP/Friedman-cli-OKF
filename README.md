@@ -50,6 +50,30 @@ scripts/validate_okf.py   # OKF v0.3 strict conformance checker (runs in CI)
 site/                     # static OKF v0.3 viewer builder + vendored reference_agent viewer
 ```
 
+## Attaching to standalone `frdc` (Zero Julia)
+
+Each GitHub Release of `Friedman-cli-OKF` publishes a deterministic, cross-platform
+`frdc_search.sqlite` catalog (`ops=461`, `concepts=52`, `okf_concepts=54`, plus
+`SHA256SUMS.txt`) matching the corresponding `frdc` release. Any AI agent or user
+running standalone `frdc` (`v2.1.1`) on Linux, macOS, or Windows Microsoft Store
+MSIX can attach the OKF v0.3 concept cards with zero Julia and zero rebuild:
+
+```bash
+# Option A — Environment override (works everywhere, including read-only Windows Store MSIX)
+curl -fsSLO https://github.com/FriedmanJP/Friedman-cli-OKF/releases/download/v2.1.1/frdc_search.sqlite
+curl -fsSLO https://github.com/FriedmanJP/Friedman-cli-OKF/releases/download/v2.1.1/SHA256SUMS.txt
+shasum -a 256 -c SHA256SUMS.txt
+export FRDC_SEARCH_DB="$PWD/frdc_search.sqlite"
+
+# Option B — Drop-in replacement for standalone Linux/macOS installs (~/.frdc)
+cp frdc_search.sqlite ~/.frdc/share/frdc/frdc_search.sqlite
+
+# Query Tier-3 OKF concepts from C99 CLI or MCP (zero Julia boot)
+frdc schema --search "leontief ghosh" --okf
+frdc schema --concept io/classical
+# MCP URI: frdc://okf/io/classical
+```
+
 ## Validate and build locally
 
 ```bash
