@@ -3,23 +3,23 @@
 An [Open Knowledge Format (OKF v0.3)](https://github.com/open-knowledge-format/open-knowledge-format)
 knowledge bundle documenting every operation, CLI flag, Envelope v2 contract,
 MCP server topology, DAG orchestration schema, and runtime subsystem of
-[Friedman-cli](https://github.com/FriedmanJP/Friedman-cli) (`frdc` `v2.1.1`,
-commit `62618d9d`, pinning
+[Friedman-cli](https://github.com/FriedmanJP/Friedman-cli) (`frdc` `v2.1.2`,
+commit `280424bc`, pinning
 [MacroEconometricModels.jl](https://github.com/FriedmanJP/MacroEconometricModels.jl)
-`v2.2.2` at commit `5581f91e`).
+`v2.2.3` at commit `fe75bc63`).
 
 ## Status
 
-Incrementally synced for **OKF v0.3** and **Friedman-cli v2.1.1** using the
+Incrementally synced for **OKF v0.3** and **Friedman-cli v2.1.2** using the
 official Google `okf-generate` skill:
 
 - **55 concepts** (`1` `type: Package` overview + `54` `type: Feature` concepts)
   across **8 domain directories** covering all **461 operations** of
-  `Friedman-cli v2.1.1` (`443` domain + `18` control across 12 `--pillars`
+  `Friedman-cli v2.1.2` (`443` domain + `18` control across 12 `--pillars`
   bits), plus CLI grammar, Envelope v2, SQLite+FTS5 discovery, optional Tier-3
   OKF concept search, Overwatch, DAG v2, and MCP proxy architecture.
 - **Provenance & trust**: Every concept pins `resource` and `sources` to
-  upstream `62618d9d` (`v2.1.1`), attributes claims via `[^source-id]`
+  upstream `280424bc` (`v2.1.2`), attributes claims via `[^source-id]`
   footnotes, and is tracked under the OKF v0.3 `machine-confirmed` trust tier
   (`antigravity/gemini-helium-xhigh`).
 
@@ -37,7 +37,7 @@ This repository is itself the OKF v0.3 bundle (bundle at repo root):
 ```text
 index.md                  # bundle root index (okf_version: "0.3", title, description, license)
 log.md                    # bundle update history (frontmatter-free per OKF v0.3 §9)
-overview.md               # type: Package — v2.1.1 overview, 12-pillar map, platform install
+overview.md               # type: Package — v2.1.2 overview, 12-pillar map, platform install
 data/                     # io, wrangling, transforms, frequency, panel-ops, outliers, missing
 timeseries/               # arima, ardl-midas, filters, spectral, statespace, volatility, mgarch-nonlinear
 multivariate/             # var, bvar, pvar-svarma, vecm, svar-economic, svar-statistical, local-projections, factors, nowcast, innovation-forecast
@@ -55,13 +55,13 @@ site/                     # static OKF v0.3 viewer builder + vendored reference_
 Each GitHub Release of `Friedman-cli-OKF` publishes a deterministic, cross-platform
 `frdc_search.sqlite` catalog (`ops=461`, `concepts=52`, `okf_concepts=54`, plus
 `SHA256SUMS.txt`) matching the corresponding `frdc` release. Any AI agent or user
-running standalone `frdc` (`v2.1.1`) on Linux, macOS, or Windows Microsoft Store
+running standalone `frdc` (`v2.1.2`) on Linux, macOS, or Windows Microsoft Store
 MSIX can attach the OKF v0.3 concept cards with zero Julia and zero rebuild:
 
 ```bash
 # Option A — Environment override (works everywhere, including read-only Windows Store MSIX)
-curl -fsSLO https://github.com/FriedmanJP/Friedman-cli-OKF/releases/download/v2.1.1/frdc_search.sqlite
-curl -fsSLO https://github.com/FriedmanJP/Friedman-cli-OKF/releases/download/v2.1.1/SHA256SUMS.txt
+curl -fsSLO https://github.com/FriedmanJP/Friedman-cli-OKF/releases/download/v2.1.2/frdc_search.sqlite
+curl -fsSLO https://github.com/FriedmanJP/Friedman-cli-OKF/releases/download/v2.1.2/SHA256SUMS.txt
 shasum -a 256 -c SHA256SUMS.txt
 export FRDC_SEARCH_DB="$PWD/frdc_search.sqlite"
 
@@ -84,8 +84,8 @@ python3 site/build.py
 ## Sources of truth
 
 - OKF v0.3 specification: <https://github.com/open-knowledge-format/open-knowledge-format/blob/dfef2d15/SPEC.md>
-- Upstream CLI: <https://github.com/FriedmanJP/Friedman-cli/tree/62618d9d> (`v2.1.1`)
-- Underlying package: <https://github.com/FriedmanJP/MacroEconometricModels.jl/tree/5581f91e> (`v2.2.2`)
+- Upstream CLI: <https://github.com/FriedmanJP/Friedman-cli/tree/280424bc> (`v2.1.2`)
+- Underlying package: <https://github.com/FriedmanJP/MacroEconometricModels.jl/tree/fe75bc63> (`v2.2.3`)
 
 ## License
 

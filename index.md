@@ -1,13 +1,13 @@
 ---
 okf_version: "0.3"
 title: Friedman-cli
-description: "Operation, CLI flag, Envelope v2, MCP server, and DAG orchestration knowledge bundle for Friedman-cli (frdc) v2.1.1; use it to discover and invoke empirical and structural macroeconometric workflows."
+description: "Operation, CLI flag, Envelope v2, MCP server, and DAG orchestration knowledge bundle for Friedman-cli (frdc) v2.1.2; use it to discover and invoke empirical and structural macroeconometric workflows."
 license: Apache-2.0
 ---
 
 # Package overview
 
-* [Friedman-cli (frdc)](overview.md) - Agent-first econometric and structural-macro CLI/MCP runtime (frdc v2.1.1) over MacroEconometricModels.jl v2.2.2 with 461 operations, pure JLD2 v2 handles, SQLite+FTS5 discovery, FRDIPC v3 Overwatch pooling, and DAG orchestration.
+* [Friedman-cli (frdc)](overview.md) - Agent-first econometric and structural-macro CLI/MCP runtime (frdc v2.1.2) over MacroEconometricModels.jl v2.2.3 with 461 operations, pure JLD2 v2 handles, SQLite+FTS5 discovery, FRDIPC v3 Overwatch pooling, and DAG orchestration.
 
 # Domains
 

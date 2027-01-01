@@ -2,7 +2,7 @@
 type: Feature
 title: "Trend-Cycle Decomposition Filters and X-13ARIMA-SEATS Seasonal Adjustment"
 description: "Univariate trend-cycle extraction via HP, Phillips-Shi boosted HP, Hamilton regression, Baxter-King, FFT bandpass, and Beveridge-Nelson filters alongside X-13ARIMA-SEATS and X-11 seasonal adjustment."
-resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/timeseries_filter_spectral.jl
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/timeseries_filter_spectral.jl
 tags: [filters, hp-filter, boosted-hp, hamilton, baxter-king, bandpass, beveridge-nelson, x13, seasonal-adjustment]
 generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:05:00Z" }
 verified:
@@ -10,13 +10,13 @@ verified:
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:45:00Z" }
 sources:
   - id: src-ts-fs
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/timeseries_filter_spectral.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/timeseries_filter_spectral.jl
     title: "Friedman-cli src/pillars/timeseries_filter_spectral.jl"
   - id: mem-boosted-hp
-    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/5581f91e/src/timeseries/filters/boosted_hp.jl
+    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/fe75bc63/src/timeseries/filters/boosted_hp.jl
     title: "MacroEconometricModels.jl src/timeseries/filters/boosted_hp.jl"
   - id: doc-recipes
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/recipes.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/docs/src/recipes.md
     title: "Friedman-cli Canonical Agent Recipes"
 ---
 
@@ -38,13 +38,13 @@ For analytical gain and phase responses of `hp`, `baxter_king`, and `hamilton` f
 
 | Operation | CLI invocation | Options (`--kebab-case`, type, default, choices/bounds) | Upstream / Handle & Plot |
 |---|---|---|---|
-| [filter.hp](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/timeseries_filter_spectral.jl) | `frdc filter hp` | `--data` (`string`, req); `--col` (`string`, opt); `--lambda` (`float`, default `1600`, `>=0`) | `filter_hp`; aliases `hp`, `hp filter`, `hodrick prescott`, `output gap`; `in=false`, `out=true`, `plot=true` |
-| [filter.boosted-hp](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/timeseries_filter_spectral.jl) | `frdc filter boosted-hp` | `--data` (`string`, req); `--col` (`string`, opt); `--lambda` (`float`, default `1600`, `>=0`); `--stopping` (`symbol`, default `bic`, `bic\|adf\|fixed`; `adf` requires `T >= 20`); `--max-iter` (`int`, default `100`, `>=1`); `--alpha` (`float`, default `0.05`, `>0,<1`) | `filter_boosted_hp`; aliases `boosted hp`, `bhp`; `in=false`, `out=true`, `plot=true` |
-| [filter.hamilton](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/timeseries_filter_spectral.jl) | `frdc filter hamilton` | `--data` (`string`, req); `--col` (`string`, opt); `--horizon` (`int`, default `8`, `>=1`); `--lags` (`int`, default `4`, `>=1`) | `filter_hamilton`; alias `hamilton filter`; `in=false`, `out=true`, `plot=true` |
-| [filter.baxter-king](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/timeseries_filter_spectral.jl) | `frdc filter baxter-king` | `--data` (`string`, req); `--col` (`string`, opt); `--pl` (`int`, default `6`, `>=1`); `--pu` (`int`, default `32`, `>=1`); `--truncation` (`int`, default `12`, `>=1`) | `filter_baxter_king`; aliases `bk`, `baxter king`, `bk filter`; `in=false`, `out=true`, `plot=true` |
-| [filter.bandpass](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/timeseries_filter_spectral.jl) | `frdc filter bandpass` | `--data` (`string`, req); `--col` (`string`, opt); `--f-low` (`float`, default `0.19634954084936207` [`pi/16`]); `--f-high` (`float`, default `1.0471975511965976` [`pi/3`]) | `filter_bandpass`; aliases `cf`, `christiano fitzgerald`, `bandpass filter`; `in=false`, `out=true`, `plot=true` |
-| [filter.beveridge-nelson](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/timeseries_filter_spectral.jl) | `frdc filter beveridge-nelson` | `--data` (`string`, req); `--col` (`string`, opt); `--method` (`symbol`, default `arima`, `arima\|statespace`); `--ar-order` (`string`, default `auto`); `--ma-order` (`string`, default `auto`); `--max-terms` (`int`, default `500`, `>=1`); `--cycle-order` (`int`, default `2`, `1` or `2` for `statespace`) | `filter_beveridge_nelson`; aliases `beveridge nelson`, `bn filter`; `in=false`, `out=true`, `plot=true` |
-| [filter.x13](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/timeseries_filter_spectral.jl) | `frdc filter x13` | `--data` (`string`, req); `--col` (`string`, opt); `--frequency` (`int`, default `12`, `>=1`); `--method` (`symbol`, default `seats`, `seats\|x11`); `--start` (`array_int`, default `[1, 1]`); `--transform` (`symbol`, default `auto`, `auto\|log\|none`); `--model` (`string`, default `auto`, `'auto'` or `'p,d,q,P,D,Q'`); `--trading-day` (`bool`, default `false`); `--easter` (`bool`, default `false`); `--easter-window` (`int`, default `8`, `>=0`); `--outliers` (`bool`, default `true`); `--critical-value` (`float`, default `0`) | `filter_x13`; aliases `x13`, `x11`, `seats`, `seasonal adjustment`, `x13 arima`; `in=false`, `out=true`, `plot=true` |
+| [filter.hp](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/timeseries_filter_spectral.jl) | `frdc filter hp` | `--data` (`string`, req); `--col` (`string`, opt); `--lambda` (`float`, default `1600`, `>=0`) | `filter_hp`; aliases `hp`, `hp filter`, `hodrick prescott`, `output gap`; `in=false`, `out=true`, `plot=true` |
+| [filter.boosted-hp](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/timeseries_filter_spectral.jl) | `frdc filter boosted-hp` | `--data` (`string`, req); `--col` (`string`, opt); `--lambda` (`float`, default `1600`, `>=0`); `--stopping` (`symbol`, default `bic`, `bic\|adf\|fixed`; `adf` requires `T >= 20`); `--max-iter` (`int`, default `100`, `>=1`); `--alpha` (`float`, default `0.05`, `>0,<1`) | `filter_boosted_hp`; aliases `boosted hp`, `bhp`; `in=false`, `out=true`, `plot=true` |
+| [filter.hamilton](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/timeseries_filter_spectral.jl) | `frdc filter hamilton` | `--data` (`string`, req); `--col` (`string`, opt); `--horizon` (`int`, default `8`, `>=1`); `--lags` (`int`, default `4`, `>=1`) | `filter_hamilton`; alias `hamilton filter`; `in=false`, `out=true`, `plot=true` |
+| [filter.baxter-king](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/timeseries_filter_spectral.jl) | `frdc filter baxter-king` | `--data` (`string`, req); `--col` (`string`, opt); `--pl` (`int`, default `6`, `>=1`); `--pu` (`int`, default `32`, `>=1`); `--truncation` (`int`, default `12`, `>=1`) | `filter_baxter_king`; aliases `bk`, `baxter king`, `bk filter`; `in=false`, `out=true`, `plot=true` |
+| [filter.bandpass](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/timeseries_filter_spectral.jl) | `frdc filter bandpass` | `--data` (`string`, req); `--col` (`string`, opt); `--f-low` (`float`, default `0.19634954084936207` [`pi/16`]); `--f-high` (`float`, default `1.0471975511965976` [`pi/3`]) | `filter_bandpass`; aliases `cf`, `christiano fitzgerald`, `bandpass filter`; `in=false`, `out=true`, `plot=true` |
+| [filter.beveridge-nelson](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/timeseries_filter_spectral.jl) | `frdc filter beveridge-nelson` | `--data` (`string`, req); `--col` (`string`, opt); `--method` (`symbol`, default `arima`, `arima\|statespace`); `--ar-order` (`string`, default `auto`); `--ma-order` (`string`, default `auto`); `--max-terms` (`int`, default `500`, `>=1`); `--cycle-order` (`int`, default `2`, `1` or `2` for `statespace`) | `filter_beveridge_nelson`; aliases `beveridge nelson`, `bn filter`; `in=false`, `out=true`, `plot=true` |
+| [filter.x13](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/timeseries_filter_spectral.jl) | `frdc filter x13` | `--data` (`string`, req); `--col` (`string`, opt); `--frequency` (`int`, default `12`, `>=1`); `--method` (`symbol`, default `seats`, `seats\|x11`); `--start` (`array_int`, default `[1, 1]`); `--transform` (`symbol`, default `auto`, `auto\|log\|none`); `--model` (`string`, default `auto`, `'auto'` or `'p,d,q,P,D,Q'`); `--trading-day` (`bool`, default `false`); `--easter` (`bool`, default `false`); `--easter-window` (`int`, default `8`, `>=0`); `--outliers` (`bool`, default `true`); `--critical-value` (`float`, default `0`) | `filter_x13`; aliases `x13`, `x11`, `seats`, `seasonal adjustment`, `x13 arima`; `in=false`, `out=true`, `plot=true` |
 
 # Examples
 

@@ -1,47 +1,48 @@
 ---
 type: Package
 title: "Friedman-cli (frdc)"
-description: "Agent-first econometric and structural-macro CLI/MCP runtime (frdc v2.1.1) over MacroEconometricModels.jl v2.2.2 with 461 operations, pure JLD2 v2 handles, SQLite+FTS5 discovery, FRDIPC v3 Overwatch pooling, and DAG orchestration."
-resource: https://github.com/FriedmanJP/Friedman-cli/tree/62618d9d
+description: "Agent-first econometric and structural-macro CLI/MCP runtime (frdc v2.1.2) over MacroEconometricModels.jl v2.2.3 with 461 operations, pure JLD2 v2 handles, SQLite+FTS5 discovery, FRDIPC v3 Overwatch pooling, and DAG orchestration."
+resource: https://github.com/FriedmanJP/Friedman-cli/tree/280424bc
 tags: [friedman-cli, frdc, macroeconometrics, cli, mcp, dag, jld2, overwatch, sqlite-fts5]
-generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:44:00Z" }
+generated: { by: "antigravity/gemini-helium-xhigh", at: "2027-01-01T16:35:31Z" }
 verified:
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:47:25Z" }
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:45:00Z" }
+  - { by: "antigravity/gemini-helium-xhigh", at: "2027-01-01T16:46:20Z", method: "machine-confirmed" }
 sources:
   - id: upstream-repo
-    resource: https://github.com/FriedmanJP/Friedman-cli/tree/62618d9d
-    title: "Friedman-cli v2.1.1 repository"
+    resource: https://github.com/FriedmanJP/Friedman-cli/tree/280424bc
+    title: "Friedman-cli v2.1.2 repository"
   - id: upstream-readme
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/README.md
-    title: "Friedman-cli v2.1.1 README"
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/README.md
+    title: "Friedman-cli v2.1.2 README"
   - id: upstream-project
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/Project.toml
-    title: "Friedman-cli v2.1.1 Project.toml"
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/Project.toml
+    title: "Friedman-cli v2.1.2 Project.toml"
   - id: upstream-agents
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/AGENTS.md
-    title: "Friedman-cli v2.1.1 AGENTS.md"
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/AGENTS.md
+    title: "Friedman-cli v2.1.2 AGENTS.md"
   - id: upstream-changelog
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/CHANGELOG.md
-    title: "Friedman-cli v2.1.1 CHANGELOG.md"
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/CHANGELOG.md
+    title: "Friedman-cli v2.1.2 CHANGELOG.md"
   - id: docs-arch
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/internals/architecture.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/docs/src/internals/architecture.md
     title: "Friedman-cli Runtime Architecture"
   - id: docs-contract
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/agent-contract.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/docs/src/agent-contract.md
     title: "Friedman-cli Agent Contract"
   - id: docs-orch
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/orchestration.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/docs/src/orchestration.md
     title: "Friedman-cli Orchestration Guide"
   - id: docs-index
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/index.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/docs/src/index.md
     title: "Friedman-cli Documentation Index"
   - id: mems-repo
-    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/tree/5581f91e
-    title: "MacroEconometricModels.jl v2.2.2 repository"
+    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/tree/fe75bc63
+    title: "MacroEconometricModels.jl v2.2.3 repository"
 ---
 
-`Friedman-cli` (`frdc` version `2.1.1`, commit `62618d9d`) is an agent-first econometric and structural-macro CLI and Model Context Protocol (MCP) runtime built over [`MacroEconometricModels.jl`](https://github.com/FriedmanJP/MacroEconometricModels.jl/tree/5581f91e) (`=2.2.2`, commit `5581f91e`, Julia `1.13+`).[^upstream-repo][^upstream-project][^mems-repo] Licensed under `GPL-3.0-only` with strictly **four** non-stdlib `[deps]` (`MacroEconometricModels`, `JLD2`, `JSON3`, and `Tables`; zero `Distributed` and zero MKL via `[FFTW] provider = "fftw"`), it exposes **461** deterministic operations (`443` domain + `18` control) backed by pure JLD2 v2 handle archives, SHA-256 `ReproManifest` provenance, tri-backend reporting, and headless 348-type plotting.[^upstream-readme][^upstream-project][^docs-arch]
+`Friedman-cli` (`frdc` version `2.1.2`, commit `280424bc`) is an agent-first econometric and structural-macro CLI and Model Context Protocol (MCP) runtime built over [`MacroEconometricModels.jl`](https://github.com/FriedmanJP/MacroEconometricModels.jl/tree/fe75bc63) (`=2.2.3`, commit `fe75bc63`, Julia `1.13+`).[^upstream-repo][^upstream-project][^mems-repo] Licensed under `GPL-3.0-only` with strictly **four** non-stdlib `[deps]` (`MacroEconometricModels`, `JLD2`, `JSON3`, and `Tables`; zero `Distributed` and zero MKL via `[FFTW] provider = "fftw"`), it exposes **461** deterministic operations (`443` domain + `18` control) backed by pure JLD2 v2 handle archives, `build_info.json` + SHA-256 `ReproManifest` provenance, tri-backend reporting, and headless 348-type plotting.[^upstream-readme][^upstream-project][^docs-arch]
 
 # 12-Pillar Registry and Architecture
 
@@ -68,7 +69,8 @@ Two operations from the `teststat` pillar (`test.mcar`, `test.wald-mi`) are grou
 
 - **Long-only invocation**: `frdc [leading globals] <op (1..3 tokens | dot-ID)> [op flags | --params '{...}'|@file|-] [trailing globals]`. Short flags (`-f`, `-v`, `-h`) fail with `usage/short-flag-unsupported` (exit `2`); negative numbers (`-1`, `-.25`) parse as values; booleans support `--no-<flag>`.[^docs-contract]
 - **Shadowing & aliases**: Trailing op flags shadow 13 globals (`--vars`, `--horizons`, `--view`, `--seed`, `--shocks`, `--agent-id`, `--max-rows`, `--format`, `--conditions`, `--params`, `--save`, `--budget-wall-ms`, `--budget-ram-mb`). Place colliding globals before `<op>` or use the 7 collision-free aliases (`--out-format`, `--slice-horizons`, `--slice-shocks`, `--slice-vars`, `--slice-view`, `--slice-max-rows`, `--caller-agent-id`) anywhere.[^upstream-agents][^docs-contract]
-- **Envelope v2 & RFC 6902 loop**: `--format json` (default, overridable via `FRDC_FORMAT`) emits one Draft 2020-12 Envelope v2 object (`schema_version = 2`) with columnar tables (`"NaN"`/`"Inf"`/`"-Inf"` vs `null`), exit codes `0..6` (plus C99 `SIGINT` `130`), and 179 canonical error codes. On `retryable == true`, apply `error.suggested_patch` (`add`/`replace`/`remove` on `/params/...` or `/op`) or inspect `error.schema_ref` (`frdc://schema/<op_id>` or `frdc://docs/quickref`).[^docs-contract]
+- **Envelope v2 & RFC 6902 loop**: `--format json` (default, overridable via `FRDC_FORMAT`) emits one Draft 2020-12 Envelope v2 object (`schema_version = 2`) with columnar tables (RFC 8259 `null` for non-finite floats paired with a 0-based `nonfinite` map, and NDJSON `_nonfinite`), optional `conf_level`/`band_type`/`crit_value` and `meta.test_metadata`, task-scoped `@warn` routed into `warnings[]`, exit codes `0..6` (plus C99 `SIGINT` `130`), **183** canonical error codes, and **38** `FRDC_*` environment variables. Retry identical calls only on transient `env/*` `retryable == true`; when `fixable_by_args == true`, apply `error.suggested_patch` (`add`/`remove`/`replace`/`move` on `/params/...` or `/op`) or inspect `error.schema_ref` (`frdc://schema/<op_id>` or `frdc://docs/quickref`).[^docs-contract][^upstream-changelog]
+- **`v2.1.2` / `MEM v2.2.3` highlights (`#446`–`#455`)**: Fail-closed `ci_method`/enum validation (`#446`), pre-fit `cond(X) > 1e7` & `omitted` guards plus `@warn -> warnings[]` (`#447`), `meta.test_metadata` incl. Cheung–Lai/MacKinnon and Staiger–Stock `F = 10` (`#448`), 28-type `_report_supports_conf_level` `68%` CI parity & multi-view `MSModel`/model tables (`#449`), `DIDResult` `band_type`/`crit_value`/`--cband`/`--aggregate` & CS-DiD omitted `NaN` stripping (`#450`), `--data` alias on `81` `data.*`/`io.*` ops (`#451`), RFC 8259 `null` + `nonfinite`/`_nonfinite` (`#452`), 1-to-1 `error_policy` + `data list` flag-token search boost (`#453`), `share/frdc/build_info.json` + stamped JLD2 headers & C99 version macro guards (`#454`), and Tier-A `tools/precompile_app.jl` + `bench_release.py` estimator budgets (`#455`).[^upstream-changelog]
 
 ## Pure C99 Thin Wrapper, SQLite+FTS5, and Overwatch Broker
 
@@ -120,13 +122,13 @@ frdc handle info --handle ws.jld2#var2
 frdc handle export-script --handle ws.jld2#var2 --out replicate_var2.jl
 ```
 
-[^upstream-repo]: Friedman-cli v2.1.1 repository
-[^upstream-readme]: Friedman-cli v2.1.1 README
-[^upstream-project]: Friedman-cli v2.1.1 Project.toml
-[^upstream-agents]: Friedman-cli v2.1.1 AGENTS.md
-[^upstream-changelog]: Friedman-cli v2.1.1 CHANGELOG.md
+[^upstream-repo]: Friedman-cli v2.1.2 repository
+[^upstream-readme]: Friedman-cli v2.1.2 README
+[^upstream-project]: Friedman-cli v2.1.2 Project.toml
+[^upstream-agents]: Friedman-cli v2.1.2 AGENTS.md
+[^upstream-changelog]: Friedman-cli v2.1.2 CHANGELOG.md
 [^docs-arch]: Friedman-cli Runtime Architecture
 [^docs-contract]: Friedman-cli Agent Contract
 [^docs-orch]: Friedman-cli Orchestration Guide
 [^docs-index]: Friedman-cli Documentation Index
-[^mems-repo]: MacroEconometricModels.jl v2.2.2 repository
+[^mems-repo]: MacroEconometricModels.jl v2.2.3 repository

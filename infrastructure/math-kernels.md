@@ -2,7 +2,7 @@
 type: Feature
 title: "HAC/Driscoll-Kraay/Conley/Wild-Cluster Covariance Kernels and Safe Matrix Utilities"
 description: "Two-sided and one-sided long-run variance and covariance kernels, Newey-West/White/Driscoll-Kraay/VARHAC robust covariance, Conley spatial-HAC SEs, wild cluster bootstrap, MIDAS lag weights, GARCH news impact curves, robust pseudoinverse, and jittered Cholesky."
-resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/math.jl
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/math.jl
 tags: [infrastructure, math, hac, lrv, conley, wild-cluster, midas, news-impact, matrix]
 generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:05:00Z" }
 verified:
@@ -10,13 +10,13 @@ verified:
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:45:00Z" }
 sources:
   - id: src-math
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/math.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/math.jl
     title: "Friedman-cli math pillar handlers and registrations"
   - id: docs-contract
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/agent-contract.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/docs/src/agent-contract.md
     title: "Friedman-cli Agent Contract"
   - id: src-container-hints
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/io/container_hints.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/io/container_hints.jl
     title: "Friedman-cli 2D JSON matrix parser and container hints"
 ---
 

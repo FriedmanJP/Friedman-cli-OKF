@@ -2,36 +2,52 @@
 type: Feature
 title: "Dataset Loading, Export, Simulation, and Analytic Truths"
 description: "Typed tabular and JLD2 ingestion, RFC-4180 export, offline loading of twenty-three bundled benchmark datasets, deterministic simulation across thirty-six DGPs, and eight closed-form analytical truth oracles."
-resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/data.jl
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/data.jl
 tags: [data, io, datasets, export, simulation, dgp, truth-oracles]
-generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:05:00Z" }
+generated: { by: "antigravity/gemini-helium-xhigh", at: "2027-01-01T16:47:44Z" }
 verified:
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:47:25Z" }
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:45:00Z" }
+  - { by: "antigravity/gemini-helium-xhigh", at: "2027-01-01T16:48:28Z", method: "machine-confirmed" }
 sources:
   - id: src-data
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/data.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/data.jl
     title: "Friedman-cli src/pillars/data.jl source"
   - id: src-data-simulate
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/data_simulate.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/data_simulate.jl
     title: "Friedman-cli src/pillars/data_simulate.jl source"
   - id: src-container-hints
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/io/container_hints.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/io/container_hints.jl
     title: "Friedman-cli src/io/container_hints.jl source"
   - id: ref-presets-datasets
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/reference/presets-and-datasets.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/docs/src/reference/presets-and-datasets.md
     title: "Presets, Datasets & Structural Catalog reference"
   - id: doc-quickref
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/quickref.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/docs/src/quickref.md
     title: "Friedman-cli Quick Reference"
   - id: doc-footguns
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/footguns-and-recovery.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/docs/src/footguns-and-recovery.md
     title: "Friedman-cli Footguns and Recovery guide"
+  - id: src-error-policy
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/output/error_policy.jl
+    title: "Friedman-cli src/output/error_policy.jl source"
+  - id: src-parser
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/cli/parser.jl
+    title: "Friedman-cli src/cli/parser.jl source"
+  - id: src-bounds
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/registry/bounds.jl
+    title: "Friedman-cli src/registry/bounds.jl source"
+  - id: src-envelope
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/output/envelope.jl
+    title: "Friedman-cli src/output/envelope.jl source"
+  - id: cat-search
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/schema/search_catalog.toml
+    title: "Friedman-cli schema/search_catalog.toml catalog"
 ---
 
-All empirical and simulation pipelines in `frdc` begin by materializing a typed `MacroEconometricModels` container—`TimeSeriesData`, `PanelData`, `CrossSectionData`, or `IOData`—from local files, existing [JLD2 v2 handles](../infrastructure/handles-reproducibility.md), offline benchmark archives, or deterministic synthetic generators.[^src-data][^doc-quickref] `data.load` ingests delimited text (`.csv`, `.tsv`, or custom `--delimiter`), JSON, or JLD2 sources under `FRDC_DATA_ROOT` path confinement and assigns calendar or panel metadata (`--frequency`, `--date-col`, `--id-col`, `--time-col`, `--cohort-col`), while `data.export` writes any handle's primary or `--view`-selected table atomically via a staged temporary file to RFC-4180 CSV, TSV, or JSON without external writer dependencies.[^src-data]
+All empirical and simulation pipelines in `frdc` begin by materializing a typed `MacroEconometricModels` container—`TimeSeriesData`, `PanelData`, `CrossSectionData`, or `IOData`—from local files, existing [JLD2 v2 handles](../infrastructure/handles-reproducibility.md), offline benchmark archives, or deterministic synthetic generators.[^src-data][^doc-quickref] `data.load` ingests delimited text (`.csv`, `.tsv`, or custom `--delimiter`), JSON, or JLD2 sources under `FRDC_DATA_ROOT` path confinement and assigns calendar or panel metadata (`--frequency`, `--date-col`, `--id-col`, `--time-col`, `--cohort-col`), while `data.export` writes any handle's primary or `--view`-selected table atomically via a staged temporary file to RFC-4180 CSV, TSV, or JSON without external writer dependencies—emitting RFC 8259 `null` for non-finite floats by default in JSON mode (`write_json_value(..., nonfinite = :null)`; Envelope v2 tables pair `null` with a 0-based `nonfinite` side-channel, `#452`).[^src-data][^src-envelope]
 
-For reproducible benchmarking and offline smoke tests, `data.example` exposes all 23 bundled dataset identifiers (backed by 20 archive files), including multi-year BEA input-output tables (`--year 2017` or `2022`) and multi-frequency Census releases (`--frequency quarterly`).[^src-data][^ref-presets-datasets] A critical syntax distinction governs these identifiers across the CLI: pass bare names (`--dataset denmark`) to `data.example`, whereas every compute or inspection operation accepting `--data` or `--handle` requires a leading colon (`--data :denmark`, `--handle :mpdta`); in `frdc` v2.1.1, `src/io/container_hints.jl` emits retryable `data/not-found` diagnostics with an RFC 6902 patch (`replace /params/<field> -> ":denmark"`) when a bare dataset name omits the colon, suggests `frdc residuals --handle <ref> --save resid.jld2` when a fitted model handle exposing `residuals` is passed to a raw-data input, parses inline rectangular 2D numeric JSON matrices (rejecting empty or ragged rows with `data/invalid-matrix`, exit `3`), and assigns `MEM.xtset`-matching calendar-step `time_id` spacing (for example, `2020Q1, 2020Q2, 2020Q4 -> [1, 2, 4]`, plus ISO dates, business-daily weekdays, weekly Mondays, monthly/semiannual/yearly labels, and chronological sorting) in `load_panel_input`.[^src-container-hints][^doc-footguns]
+For reproducible benchmarking and offline smoke tests, `data.example` exposes all 23 bundled dataset identifiers (backed by 20 archive files), including multi-year BEA input-output tables (`--year 2017` or `2022`) and multi-frequency Census releases (`--frequency quarterly`).[^src-data][^ref-presets-datasets] A critical syntax distinction governs these identifiers across the CLI: pass bare names (`--dataset denmark`) to `data.example`, whereas every compute or inspection operation accepting `--data` or `--handle` requires a leading colon (`--data :denmark`, `--handle :mpdta`); in `frdc` v2.1.2, all **59** handle-taking `data.*` ops (every `data.*` op declaring `--handle` without a native `--data` parameter, excluding `data.example`, `data.load`, `data.align`, `data.pool-mi`, `data.simulate`, `data.truth`, and `data.compose-transforms`) accept `--data` seamlessly as an alias for `--handle` (passing both throws `usage/conflicting-options`, exit `2`, `retryable = false`, `fixable_by_args = true`, with `[{"op": "remove", "path": "/params/data"}]`), while `frdc data list` fails with `usage/unknown-command` (exit `2`, `retryable = false`, `fixable_by_args = true`) ranking `data.example --list` #1 via the `schema/search_catalog.toml` `"data list"` alias (`priority = 95`, matched in `strict_aliases` with `append_patch_for_op` emitting both patch ops when `frdc_search.sqlite` is present) or the `_rank_prefix_flag_candidates` fallback when SQLite has no strong match (`replace /op -> "data.example"`, `add /params/list -> true`).[^src-parser][^src-bounds][^cat-search] Additionally, `src/io/container_hints.jl` emits `data/not-found` diagnostics (exit `3`, `retryable = false`, `fixable_by_args = true` under `error_policy`) with an RFC 6902 patch (`replace /params/<field> -> ":denmark"`) when a bare dataset name omits the colon, suggests `frdc residuals --handle <ref> --save resid.jld2` when a fitted model handle exposing `residuals` is passed to a raw-data input, parses inline rectangular 2D numeric JSON matrices (rejecting empty or ragged rows with `data/invalid-matrix`, exit `3`), and assigns `MEM.xtset`-matching calendar-step `time_id` spacing (for example, `2020Q1, 2020Q2, 2020Q4 -> [1, 2, 4]`, plus ISO dates, business-daily weekdays, weekly Mondays, monthly/semiannual/yearly labels, and chronological sorting) in `load_panel_input`.[^src-container-hints][^src-error-policy][^doc-footguns]
 
 Monte Carlo validation pairs `data.simulate`—wrapping all 36 `dgp_*` generators with context-scoped deterministic RNG controlled via the global leading `--seed` flag—with `data.truth`, which evaluates all 8 closed-form `true_*` population oracles directly to Envelope v2 tables for zero-mock error measurement against [VAR](../multivariate/var.md), [ARMA](../timeseries/arima.md), [discrete-choice](../regression/discrete-count.md), and [mixed-frequency nowcasting](../multivariate/nowcast.md) estimators.[^src-data-simulate][^ref-presets-datasets] `data.simulate` rejects a `seed` entry inside `--dgp-params` (forcing reproducibility through `--seed`), routes `--n-obs` to `T`, `N`, or `n_draws` depending on the DGP signature, supports automatic dimension resizing for `var --n-vars`, and warns instead of failing if `--n-units`, `--burn`, or `--kind` does not apply to the chosen DGP; `data.truth` rejects any parameter supplied simultaneously via a CLI flag and inside `--spec`.[^src-data-simulate]
 
@@ -39,11 +55,11 @@ Monte Carlo validation pairs `data.simulate`—wrapping all 36 `dgp_*` generator
 
 | Operation | CLI Command | Options (type, req/opt, default, choices/bounds) | Handle / Plot |
 |---|---|---|---|
-| [data.example](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/data.jl) | `frdc data example` | `--dataset` (`string`, opt, 23 bundled names; required unless `--list`); `--list` (`bool`, opt, `false`); `--year` (`int`, opt, e.g. `2017`/`2022` for `bea_io`); `--frequency` (`string`, opt, `daily`/`monthly`/`quarterly`/`yearly`). Upstream: `load_example`. | Produces handle; plot supported. |
-| [data.export](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/data.jl) | `frdc data export` | `--handle` (`handle`, req); `--out` (`path`, req, `.csv`/`.tsv`/`.json`, confined to `FRDC_DATA_ROOT`); `--export-format` (`symbol`, opt, `csv`/`tsv`/`json`, inferred from `--out` if omitted); `--view` (`string`, opt, named table view); `--delimiter` (`string`, opt, CSV/TSV delimiter override). | Accepts handle; no output handle; no plot. |
-| [data.load](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/data.jl) | `frdc data load` | `--path` (`path`, req, `.csv`/`.tsv`/`.json`/`.jld2`, `:example`, or `$node`); `--kind` (`string`, opt, `"timeseries"`, `timeseries`/`panel`/`cross-section`/`io`); `--cols` (`array_string`, opt); `--frequency` (`symbol`, opt, `"quarterly"`, `daily`/`weekly`/`monthly`/`quarterly`/`semiannual`/`yearly`/`mixed`/`other`); `--date-col` (`string`, opt); `--id-col` (`string`, opt); `--time-col` (`string`, opt); `--cohort-col` (`string`, opt); `--delimiter` (`string`, opt, `","`; use `'tab'` for TSV). | Accepts handle; produces handle; plot supported. |
-| [data.simulate](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/data_simulate.jl) | `frdc data simulate` | `--dgp` (`string`, opt, 36 DGP names; required unless `--list`); `--list` (`bool`, opt, `false`); `--n-obs` (`int`, opt, maps to `T`/`N`/`n_draws`; conflicts with `--n-units` on `N`-only DGPs); `--n-units` (`int`, opt, maps to `N`/`n_vars`); `--n-vars` (`int`, opt, handler `>= 1`, maps to `n_vars`/`k`/`r`/`q` or `var` resize; conflicts on fixed-dimension DGPs); `--burn` (`int`, opt); `--kind` (`symbol`, opt, subtype selector for multi-kind DGPs); `--dgp-params` (`json`, opt, DGP-specific kwargs; use leading global `--seed` for RNG). | Produces handle; plot supported. |
-| [data.truth](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/data_simulate.jl) | `frdc data truth` | `--truth` (`string`, opt, 8 oracle names; required unless `--list`); `--list` (`bool`, opt, `false`); `--spec` (`json`, opt, oracle inputs such as `A`, `B0`, `Sigma`, `eps`, `F`, `Lambda_Q`); `--horizon` (`int`, opt, handler `>= 1` for both `var_irf` and `var_fevd`, default `12` when omitted in flag and `--spec`); `--phi` (`array_float`, opt); `--theta` (`array_float`, opt); `--sigma` (`float`, opt, default `1.0` when omitted); `--freqs` (`array_float`, opt, angular freqs in `[0, pi]`); `--n-freqs` (`int`, opt, `64`, clamped to `>= 2`); `--design` (`path`, opt, design matrix `X` inline JSON/file/handle); `--beta` (`array_float`, opt); `--weights` (`array_float`, opt, length-5 Mariano-Murasawa weights). | No handle I/O; no plot. |
+| [data.example](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/data.jl) | `frdc data example` | `--dataset` (`string`, opt, 23 bundled names; required unless `--list`); `--list` (`bool`, opt, `false`); `--year` (`int`, opt, e.g. `2017`/`2022` for `bea_io`); `--frequency` (`string`, opt, `daily`/`monthly`/`quarterly`/`yearly`). Upstream: `load_example`. | Produces handle; plot supported. |
+| [data.export](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/data.jl) | `frdc data export` | `--handle` (`handle`, req); `--out` (`path`, req, `.csv`/`.tsv`/`.json`, confined to `FRDC_DATA_ROOT`); `--export-format` (`symbol`, opt, `csv`/`tsv`/`json`, inferred from `--out` if omitted); `--view` (`string`, opt, named table view); `--delimiter` (`string`, opt, CSV/TSV delimiter override). | Accepts handle; no output handle; no plot. |
+| [data.load](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/data.jl) | `frdc data load` | `--path` (`path`, req, `.csv`/`.tsv`/`.json`/`.jld2`, `:example`, or `$node`); `--kind` (`string`, opt, `"timeseries"`, `timeseries`/`panel`/`cross-section`/`io`); `--cols` (`array_string`, opt); `--frequency` (`symbol`, opt, `"quarterly"`, `daily`/`weekly`/`monthly`/`quarterly`/`semiannual`/`yearly`/`mixed`/`other`); `--date-col` (`string`, opt); `--id-col` (`string`, opt); `--time-col` (`string`, opt); `--cohort-col` (`string`, opt); `--delimiter` (`string`, opt, `","`; use `'tab'` for TSV). | Accepts handle; produces handle; plot supported. |
+| [data.simulate](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/data_simulate.jl) | `frdc data simulate` | `--dgp` (`string`, opt, 36 DGP names; required unless `--list`); `--list` (`bool`, opt, `false`); `--n-obs` (`int`, opt, maps to `T`/`N`/`n_draws`; conflicts with `--n-units` on `N`-only DGPs); `--n-units` (`int`, opt, maps to `N`/`n_vars`); `--n-vars` (`int`, opt, handler `>= 1`, maps to `n_vars`/`k`/`r`/`q` or `var` resize; conflicts on fixed-dimension DGPs); `--burn` (`int`, opt); `--kind` (`symbol`, opt, subtype selector for multi-kind DGPs); `--dgp-params` (`json`, opt, DGP-specific kwargs; use leading global `--seed` for RNG). | Produces handle; plot supported. |
+| [data.truth](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/data_simulate.jl) | `frdc data truth` | `--truth` (`string`, opt, 8 oracle names; required unless `--list`); `--list` (`bool`, opt, `false`); `--spec` (`json`, opt, oracle inputs such as `A`, `B0`, `Sigma`, `eps`, `F`, `Lambda_Q`); `--horizon` (`int`, opt, handler `>= 1` for both `var_irf` and `var_fevd`, default `12` when omitted in flag and `--spec`); `--phi` (`array_float`, opt); `--theta` (`array_float`, opt); `--sigma` (`float`, opt, default `1.0` when omitted); `--freqs` (`array_float`, opt, angular freqs in `[0, pi]`); `--n-freqs` (`int`, opt, `64`, clamped to `>= 2`); `--design` (`path`, opt, design matrix `X` inline JSON/file/handle); `--beta` (`array_float`, opt); `--weights` (`array_float`, opt, length-5 Mariano-Murasawa weights). | No handle I/O; no plot. |
 
 ## Bundled example datasets (23 identifiers, 20 files)
 
@@ -166,3 +182,8 @@ frdc data truth --truth arma_spectrum --phi 0.7 --sigma 1.0 --n-freqs 32
 [^ref-presets-datasets]: Presets, Datasets & Structural Catalog reference
 [^doc-quickref]: Friedman-cli Quick Reference
 [^doc-footguns]: Friedman-cli Footguns and Recovery guide
+[^src-error-policy]: Friedman-cli src/output/error_policy.jl source
+[^src-parser]: Friedman-cli src/cli/parser.jl source
+[^src-bounds]: Friedman-cli src/registry/bounds.jl source
+[^src-envelope]: Friedman-cli src/output/envelope.jl source
+[^cat-search]: Friedman-cli schema/search_catalog.toml catalog

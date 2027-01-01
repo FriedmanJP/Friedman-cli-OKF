@@ -1,5 +1,11 @@
 # Bundle history
 
+## 2027-01-01
+
+* **Incremental sync (`frdc` `v2.1.2` & `MacroEconometricModels.jl` `v2.2.3`)**: Re-pinned all concept source URLs outside `log.md` to `Friedman-cli` `280424bc` (`v2.1.2`) and `MacroEconometricModels.jl` `fe75bc63` (`v2.2.3`), preserving the 10 link-only Bucket A concepts byte-untouched after re-pinning and keeping prior `## 2026-12-27`, `## 2026-12-23`, and `## 2026-09-28` entries intact.
+* **Contract, discovery, provenance & parity updates (`#446`–`#455`, `MEM` `#1169`–`#1178`)**: Documented `183` error codes (+4 `env/*`), `38` `FRDC_*` env vars (`+FRDC_BUILD_GIT_SHA`), RFC 8259 `null` with 0-based `nonfinite` / NDJSON `_nonfinite`, 1-to-1 Julia/C99 `error_policy` (strict transient `env/*` `retryable`, `fixable_by_args`, `env/daemon-already-running` `retryable = true`), `--data` alias on `81` `data.*`/`io.*` ops with RFC 6902 `move` patches, `ops.flags_json`/`bool_flags_json` `<prefix> <flag>` search boost (`1,326` catalog aliases incl. `data list` / `preset list`), task-scoped `@warn -> envelope.warnings` + `cond(X)`/`omitted` guards, `meta.test_metadata` (incl. Cheung–Lai/MacKinnon and Staiger–Stock `F = 10`), 28-type `_report_supports_conf_level` `68%` CI parity + multi-view `model_views.jl`/`did_views.jl`, `DIDResult` `band_type`/`crit_value`/`--cband`/`--aggregate` & CS-DiD omitted `NaN` plot stripping, `share/frdc/build_info.json` + stamped JLD2 headers/`provenance_ambiguous`/zero-`"unknown"` `export-script`, C99 `FRDC_*_VERSION` macro guards, Tier-A `tools/precompile_app.jl` + `bench_release.py` budgets, fail-closed `ci_method`/enum validation, `pvar --min-lag-endo` default `nothing`, and `MEM v2.2.3` estimator fixes.
+* **Two-wave `Helium XHigh` sync**: Wave 1 authors updated the 45 changed-in-meaning Bucket B concepts (advancing `generated.at` to `2027-01-01T16:35:31Z`, keeping prior `verified` history per Rule 6, omitting new `verified` per Rule 4) ahead of Wave 2 independent source-auditing verification.
+
 ## 2026-12-27
 
 * **Incremental sync (`frdc` `v2.1.1` & `MacroEconometricModels.jl` `v2.2.2`)**: Re-pinned all concept source URLs to `Friedman-cli` `62618d9d` (`v2.1.1`) and `MacroEconometricModels.jl` `5581f91e` (`v2.2.2`), keeping prior `## 2026-12-23` and `## 2026-09-28` entries intact.

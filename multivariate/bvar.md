@@ -2,7 +2,7 @@
 type: Feature
 title: "Bayesian VAR, Time-Varying Parameter VAR, and Mixed-Frequency VAR"
 description: "Bayesian VAR estimation with diffuse or GLP-optimized Minnesota priors, Primiceri TVP-VAR with stochastic volatility, and Durbin-Koopman mixed-frequency Bayesian VARs."
-resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_estimate.jl
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/multivariate_estimate.jl
 tags: [bvar, minnesota-prior, glp, tvpvar, mfvar, stochastic-volatility, bayesian, frdc]
 generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:44:00Z" }
 verified:
@@ -10,28 +10,28 @@ verified:
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:45:00Z" }
 sources:
   - id: pillar-mve
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_estimate.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/multivariate_estimate.jl
     title: "Friedman-cli src/pillars/multivariate_estimate.jl"
   - id: pillar-mvi
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_identify.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/multivariate_identify.jl
     title: "Friedman-cli src/pillars/multivariate_identify.jl"
   - id: doc-quickref
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/quickref.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/docs/src/quickref.md
     title: "Friedman-cli Agent Quickref"
   - id: src-post-est
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/post_estimation.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/post_estimation.jl
     title: "Friedman-cli src/pillars/post_estimation.jl"
   - id: src-post-est-h
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/post_estimation_helpers.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/post_estimation_helpers.jl
     title: "Friedman-cli src/pillars/post_estimation_helpers.jl"
   - id: mem-mfvar
-    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/5581f91e/src/multivariate/bvar/mfvar.jl
+    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/fe75bc63/src/multivariate/bvar/mfvar.jl
     title: "MacroEconometricModels src/multivariate/bvar/mfvar.jl"
   - id: mem-bvar-irf
-    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/5581f91e/src/multivariate/innovation/irf.jl
+    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/fe75bc63/src/multivariate/innovation/irf.jl
     title: "MacroEconometricModels src/multivariate/innovation/irf.jl"
   - id: mem-bvar-fevd
-    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/5581f91e/src/multivariate/innovation/fevd.jl
+    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/fe75bc63/src/multivariate/innovation/fevd.jl
     title: "MacroEconometricModels src/multivariate/innovation/fevd.jl"
 ---
 
@@ -47,9 +47,9 @@ All three operations accept `--data` (`handle`, **req**), `--cols` (`array_strin
 
 | Operation | CLI invocation | Options (exact `--kebab-case`, type, default, choices/bounds) | Upstream / Handle & Plot |
 |---|---|---|---|
-| [estimate.multivariate.bvar](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_estimate.jl) | `frdc estimate multivariate bvar` | `--data` (`handle`, **req**); `--cols` (`array_string`); `--frequency` (`symbol`, `quarterly`, 8 freq choices); `--date-col` (`string`); `--lags` (`int`, `2`, `>=1`); `--n-draws` (`int`, `1000`, `>=1`); `--sampler` (`symbol`, `direct`, `direct\|gibbs`); `--burnin` (`int`, `0`, `>=0`); `--thin` (`int`, `1`, `>=1`); `--prior` (`symbol`, `diffuse`, `diffuse\|minnesota`); `--hyperopt` (`symbol`, `glp`, `glp\|grid`); `--hyper` (`json`, `{tau, decay, lambda, mu, omega}`) | `estimate_bvar` · produces `BVARPosterior` handle, `supports_plot=true` |
-| [estimate.multivariate.tvpvar](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_estimate.jl) | `frdc estimate multivariate tvpvar` | `--data` (`handle`, **req**); `--cols` (`array_string`); `--frequency` (`symbol`, `quarterly`, 8 freq choices); `--date-col` (`string`); `--lags` (`int`, `2`, `>=1`); `--tvp` (`bool`, `true`); `--sv` (`bool`, `true`); `--n-draws` (`int`, `2000`, `>=1`); `--burnin` (`int`, `1000`, `>=0`); `--thin` (`int`, `1`, `>=1`); `--n-train` (`int`, `0`, `>=0`, `0`=auto); `--k-q` (`float`, `0.01`, `>0`); `--k-s` (`float`, `0.1`, `>0`); `--k-w` (`float`, `0.01`, `>0`) | `estimate_tvpvar` · produces `TVPVARPosterior` handle, `supports_plot=true` |
-| [estimate.multivariate.mfvar](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_estimate.jl) | `frdc estimate multivariate mfvar` | `--data` (`handle`, **req**); `--cols` (`array_string`); `--frequency` (`symbol`, `quarterly`, 8 freq choices); `--date-col` (`string`); `--lags` (`int`, `2`, `>=1`); `--low-freq` (`array_int`, `[]`, 1-based indices); `--freq-ratio` (`int`, `3`, `>=1`); `--aggregation` (`symbol`, `growth`, `growth\|flow\|average\|stock`); `--n-draws` (`int`, `1000`, `>=1`); `--burnin` (`int`, `500`, `>=0`); `--prior` (`symbol`, `minnesota`, `minnesota\|diffuse`); `--hyper` (`json`, Minnesota hyperparameters) | `estimate_mfvar` · produces `MFVARPosterior` handle, `supports_plot=true` |
+| [estimate.multivariate.bvar](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/multivariate_estimate.jl) | `frdc estimate multivariate bvar` | `--data` (`handle`, **req**); `--cols` (`array_string`); `--frequency` (`symbol`, `quarterly`, 8 freq choices); `--date-col` (`string`); `--lags` (`int`, `2`, `>=1`); `--n-draws` (`int`, `1000`, `>=1`); `--sampler` (`symbol`, `direct`, `direct\|gibbs`); `--burnin` (`int`, `0`, `>=0`); `--thin` (`int`, `1`, `>=1`); `--prior` (`symbol`, `diffuse`, `diffuse\|minnesota`); `--hyperopt` (`symbol`, `glp`, `glp\|grid`); `--hyper` (`json`, `{tau, decay, lambda, mu, omega}`) | `estimate_bvar` · produces `BVARPosterior` handle, `supports_plot=true` |
+| [estimate.multivariate.tvpvar](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/multivariate_estimate.jl) | `frdc estimate multivariate tvpvar` | `--data` (`handle`, **req**); `--cols` (`array_string`); `--frequency` (`symbol`, `quarterly`, 8 freq choices); `--date-col` (`string`); `--lags` (`int`, `2`, `>=1`); `--tvp` (`bool`, `true`); `--sv` (`bool`, `true`); `--n-draws` (`int`, `2000`, `>=1`); `--burnin` (`int`, `1000`, `>=0`); `--thin` (`int`, `1`, `>=1`); `--n-train` (`int`, `0`, `>=0`, `0`=auto); `--k-q` (`float`, `0.01`, `>0`); `--k-s` (`float`, `0.1`, `>0`); `--k-w` (`float`, `0.01`, `>0`) | `estimate_tvpvar` · produces `TVPVARPosterior` handle, `supports_plot=true` |
+| [estimate.multivariate.mfvar](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/multivariate_estimate.jl) | `frdc estimate multivariate mfvar` | `--data` (`handle`, **req**); `--cols` (`array_string`); `--frequency` (`symbol`, `quarterly`, 8 freq choices); `--date-col` (`string`); `--lags` (`int`, `2`, `>=1`); `--low-freq` (`array_int`, `[]`, 1-based indices); `--freq-ratio` (`int`, `3`, `>=1`); `--aggregation` (`symbol`, `growth`, `growth\|flow\|average\|stock`); `--n-draws` (`int`, `1000`, `>=1`); `--burnin` (`int`, `500`, `>=0`); `--prior` (`symbol`, `minnesota`, `minnesota\|diffuse`); `--hyper` (`json`, Minnesota hyperparameters) | `estimate_mfvar` · produces `MFVARPosterior` handle, `supports_plot=true` |
 
 # Examples
 

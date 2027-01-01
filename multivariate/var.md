@@ -2,7 +2,7 @@
 type: Feature
 title: "Reduced-Form VAR, Recursive Quantile VAR, and Lag-Order Selection"
 description: "Frequentist reduced-form VAR(p) OLS estimation with 95% default coefficient intervals, recursive multi-quantile VAR tail-risk modeling, and common-sample AIC/BIC/HQIC lag-order selection."
-resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_estimate.jl
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/multivariate_estimate.jl
 tags: [var, qvar, quantile-var, lag-selection, multivariate, ols, frdc]
 generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:44:00Z" }
 verified:
@@ -10,28 +10,28 @@ verified:
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:45:00Z" }
 sources:
   - id: pillar-mve
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_estimate.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/multivariate_estimate.jl
     title: "Friedman-cli src/pillars/multivariate_estimate.jl"
   - id: pillar-mvf
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_factor_select.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/multivariate_factor_select.jl
     title: "Friedman-cli src/pillars/multivariate_factor_select.jl"
   - id: doc-quickref
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/quickref.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/docs/src/quickref.md
     title: "Friedman-cli Agent Quickref"
   - id: doc-recipes
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/recipes.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/docs/src/recipes.md
     title: "Friedman-cli Canonical Agent Recipes"
   - id: mem-var-est
-    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/5581f91e/src/multivariate/var/estimation.jl
+    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/fe75bc63/src/multivariate/var/estimation.jl
     title: "MacroEconometricModels src/multivariate/var/estimation.jl"
   - id: mem-tables-core
-    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/5581f91e/src/reporting/tables_core.jl
+    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/fe75bc63/src/reporting/tables_core.jl
     title: "MacroEconometricModels src/reporting/tables_core.jl"
   - id: mem-summary
-    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/5581f91e/src/reporting/summary.jl
+    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/fe75bc63/src/reporting/summary.jl
     title: "MacroEconometricModels src/reporting/summary.jl"
   - id: mem-data-val
-    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/5581f91e/src/data/validation.jl
+    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/fe75bc63/src/data/validation.jl
     title: "MacroEconometricModels src/data/validation.jl"
 ---
 
@@ -47,9 +47,9 @@ All three operations accept `.csv`, `.tsv`, `.json`, `.jld2`, `:example`, or `$n
 
 | Operation | CLI invocation | Options (exact `--kebab-case`, type, default, choices/bounds) | Upstream / Handle & Plot |
 |---|---|---|---|
-| [estimate.multivariate.var](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_estimate.jl) | `frdc estimate multivariate var` | `--data` (`handle`, **req**); `--cols` (`array_string`); `--frequency` (`symbol`, `quarterly`, 8 freq choices); `--date-col` (`string`); `--lags` (`int`, `2`, `>=1`); `--check-stability` (`bool`, `true`); `--conf-level` (`float`, `0.95`, `(0,1)`) | `estimate_var` · produces `VARModel` handle (`--save`), `supports_plot=true` |
-| [estimate.multivariate.qvar](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_estimate.jl) | `frdc estimate multivariate qvar` | `--data` (`handle`, **req**); `--cols` (`array_string`); `--frequency` (`symbol`, `quarterly`, 8 freq choices); `--date-col` (`string`); `--lags` (`int`, `2`, `>=1`); `--taus` (`array_float`, `[0.1,0.5,0.9]`, in `(0,1)`); `--ordering` (`array_int`, default `1..n`); `--cov-type` (`symbol`, `asymptotic`, `asymptotic\|bootstrap\|none`); `--n-boot` (`int`, `199`, `>=1`) | `estimate_qvar` · produces `QuantileVARModel` handle (`--save`), `supports_plot=true` |
-| [select.lag-order](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_factor_select.jl) | `frdc select lag-order` | `--data` (`handle`, **req**); `--cols` (`array_string`); `--frequency` (`symbol`, `quarterly`, 8 freq choices); `--date-col` (`string`); `--max-lags` (`int`, `8`, `>=1`); `--criterion` (`symbol`, `bic`, `aic\|bic\|hqic`) | `select_lag_order` · tabular output only (`produces_handle=false`, `supports_plot=false`) |
+| [estimate.multivariate.var](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/multivariate_estimate.jl) | `frdc estimate multivariate var` | `--data` (`handle`, **req**); `--cols` (`array_string`); `--frequency` (`symbol`, `quarterly`, 8 freq choices); `--date-col` (`string`); `--lags` (`int`, `2`, `>=1`); `--check-stability` (`bool`, `true`); `--conf-level` (`float`, `0.95`, `(0,1)`) | `estimate_var` · produces `VARModel` handle (`--save`), `supports_plot=true` |
+| [estimate.multivariate.qvar](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/multivariate_estimate.jl) | `frdc estimate multivariate qvar` | `--data` (`handle`, **req**); `--cols` (`array_string`); `--frequency` (`symbol`, `quarterly`, 8 freq choices); `--date-col` (`string`); `--lags` (`int`, `2`, `>=1`); `--taus` (`array_float`, `[0.1,0.5,0.9]`, in `(0,1)`); `--ordering` (`array_int`, default `1..n`); `--cov-type` (`symbol`, `asymptotic`, `asymptotic\|bootstrap\|none`); `--n-boot` (`int`, `199`, `>=1`) | `estimate_qvar` · produces `QuantileVARModel` handle (`--save`), `supports_plot=true` |
+| [select.lag-order](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/multivariate_factor_select.jl) | `frdc select lag-order` | `--data` (`handle`, **req**); `--cols` (`array_string`); `--frequency` (`symbol`, `quarterly`, 8 freq choices); `--date-col` (`string`); `--max-lags` (`int`, `8`, `>=1`); `--criterion` (`symbol`, `bic`, `aic\|bic\|hqic`) | `select_lag_order` · tabular output only (`produces_handle=false`, `supports_plot=false`) |
 
 # Examples
 

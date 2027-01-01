@@ -2,30 +2,34 @@
 type: Feature
 title: "Model Context Protocol (MCP) Zero-Julia C99 Proxy, Topologies, Resources, and 64 KiB Auto-Spill"
 description: "Multiplexed stdio JSON-RPC 2.0 MCP server (2024-11-05) with zero-Julia C99 proxy discovery, minimal/all/flat tool topologies, pillar-masked schema and markdown resources, progress/cancellation streams, and 64 KiB auto-spill archives."
-resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/engine/mcp.jl
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/engine/mcp.jl
 tags: [infrastructure, mcp, json-rpc, proxy, resources, auto-spill, serve, control]
-generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:44:00Z" }
+generated: { by: "antigravity/gemini-helium-xhigh", at: "2027-01-01T16:35:31Z" }
 verified:
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-23T23:47:25Z" }
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:45:00Z" }
+  - { by: "antigravity/gemini-helium-xhigh", at: "2027-01-01T16:46:20Z", method: "machine-confirmed" }
 sources:
   - id: src-mcp
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/engine/mcp.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/engine/mcp.jl
     title: "Friedman-cli pure-Julia MCP server source"
   - id: c-mcp-proxy
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/packaging/thin_wrapper/mcp_proxy.c
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/packaging/thin_wrapper/mcp_proxy.c
     title: "Friedman-cli zero-Julia C99 MCP proxy source"
   - id: src-core-handle
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/core_handle.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/core_handle.jl
     title: "Friedman-cli serve op handler source"
   - id: src-embedded-docs
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/engine/embedded_docs.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/engine/embedded_docs.jl
     title: "Friedman-cli embedded MCP instructions and doc resources"
+  - id: src-spill
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/output/spill.jl
+    title: "Friedman-cli auto-spill metadata and DAG truncation source"
   - id: docs-orch
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/orchestration.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/docs/src/orchestration.md
     title: "Friedman-cli Orchestration Guide"
   - id: docs-arch
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/internals/architecture.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/docs/src/internals/architecture.md
     title: "Friedman-cli Runtime Architecture"
 ---
 
@@ -44,7 +48,7 @@ The single `serve` operation (`control` pillar, `upstream_fn = null`) runs the m
 
 # Zero-Julia C99 proxy and tool topologies
 
-In standalone C99 builds (`bin/frdc`), `packaging/thin_wrapper/mcp_proxy.c` receives the preloaded `FRDCACHE v3` pack and resolves `frdc_search.sqlite` lazily via `mcp_resolve_search_db_path()` (`FRDC_SEARCH_DB`, else `<exe_dir>/../share/frdc/frdc_search.sqlite`, else `<exe_dir>/share/frdc/frdc_search.sqlite`; cached globally in `search_sqlite.c` on first search, `usage/unknown-op` suggestion, or `frdc://okf/` read). It handles `initialize`, `ping`, `tools/list`, `resources/list`, `resources/templates/list`, `resources/read`, `frdc_discover`, and `frdc_schema` in `< 2 ms` in-process with zero Julia spawn, while multiplexing up to **128** concurrent out-of-order `tools/call` streams over `FRDIPC v3` to Overwatch.[^c-mcp-proxy][^docs-orch][^docs-arch] Pure-Julia `src/engine/mcp.jl` exposes the identical contract when run without the C99 proxy (and additionally forwards `okf`/`concept` args inside `frdc_discover`/`frdc_schema`, whereas C99 calls `frdc_build_schema_json` with `include_okf = 0, concept = NULL`).[^src-mcp][^docs-orch][^c-mcp-proxy]
+In standalone C99 builds (`bin/frdc`), `packaging/thin_wrapper/mcp_proxy.c` receives the preloaded `FRDCACHE v3` pack, defines fallback version macro guards (`FRDC_CLI_VERSION = "2.1.2"`, `FRDC_MEMS_VERSION = "2.2.3"`, `FRDC_JULIA_VERSION = "1.13"`), and resolves `frdc_search.sqlite` lazily via `mcp_resolve_search_db_path()` (`FRDC_SEARCH_DB`, else `<exe_dir>/../share/frdc/frdc_search.sqlite`, else `<exe_dir>/share/frdc/frdc_search.sqlite`; cached globally in `search_sqlite.c` on first search, `usage/unknown-op` suggestion, or `frdc://okf/` read). It handles `initialize`, `ping`, `tools/list`, `resources/list`, `resources/templates/list`, `resources/read`, `frdc_discover`, and `frdc_schema` in `< 2 ms` in-process with zero Julia spawn, while multiplexing up to **128** concurrent out-of-order `tools/call` streams over `FRDIPC v3` to Overwatch.[^c-mcp-proxy][^docs-orch][^docs-arch] All C99 MCP error payloads (`mcp_emit_error`, `mcp_emit_overload_error` for `"env/queue-full"`, and `mcp_emit_tool_error_envelope_ex`) call `frdc_error_policy` to emit both `retryable` and `fixable_by_args` (`exit_code = 6` for `env/*`, `2` otherwise on `mcp_emit_error`).[^c-mcp-proxy] Pure-Julia `src/engine/mcp.jl` exposes the identical contract when run without the C99 proxy (and additionally forwards `okf`/`concept` args inside `frdc_discover`/`frdc_schema`, whereas C99 calls `frdc_build_schema_json` with `include_okf = 0, concept = NULL`).[^src-mcp][^docs-orch][^c-mcp-proxy]
 
 | `--mode` | `--pillars` | Tool Count | Exposed Tools |
 |---|---|---|---|
@@ -63,7 +67,7 @@ Every `initialize` response emits a compact (`<= 350 tok`) bootstrap card under 
 # Progress, cancellation, precedence, and `64 KiB` auto-spill
 
 - **Streaming & detached execution**: Passing `_meta.progressToken` relays worker `MSG_PROGRESS` frames as `notifications/progress` (throttled `>= 250 ms` per slot). `notifications/cancelled` forwards `MSG_CANCEL_REQ` immediately (and `FRDC_MCP_CANCEL_ON_EOF=1` cancels in-flight calls on stdin EOF). Passing `_meta.detached: true` submits a detached Overwatch job returning `job_id` immediately.[^docs-orch]
-- **Option precedence**: `cwd` comes from proxy `getcwd()`; `data_root` from `FRDC_DATA_ROOT`; `agent_id` resolves `args.agent_id`/`args.caller_agent_id` > `FRDC_AGENT_ID` > `initialize.params.clientInfo.name` > `"default"`; `max_output_bytes` resolves `args.max_output_bytes` > session flag > `FRDC_MAX_OUTPUT_BYTES` > **`65536`** (`64 KiB`; `0` disables spill). Oversized inline tables spill to `.frdc-spill/<agent>/` (readable via `frdc_handle` `handle.show`/`data.export`).[^docs-orch][^src-mcp]
+- **Option precedence & warning routing**: `cwd` comes from proxy `getcwd()`; `data_root` from `FRDC_DATA_ROOT`; `agent_id` resolves `args.agent_id`/`args.caller_agent_id` > `FRDC_AGENT_ID` > `initialize.params.clientInfo.name` > `"default"`; `max_output_bytes` resolves `args.max_output_bytes` > session flag > `FRDC_MAX_OUTPUT_BYTES` > **`65536`** (`64 KiB`; `0` disables spill). Oversized inline tables spill to `.frdc-spill/<agent>/` (readable via `frdc_handle` `handle.show`/`data.export`); `_truncate_table_head` preserves `conf_level`, `band_type`, and `crit_value` on truncated `TablePayload`s, while `_truncate_dag_table_dict` prunes 0-based `nonfinite` row indices `>= n_keep` (dropping `"nonfinite"` when empty or `n_keep == 0`). In pure-Julia MCP mode, `frdc_run_dag` wraps `execute_dag` in `with_execution_context(ctx)` and `frdc_exec`/router calls run `execute_op`, routing task-scoped `@warn` messages into `envelope.warnings`.[^docs-orch][^src-mcp][^src-spill]
 - **Inline narrowing args**: `frdc_exec` and pillar routers accept `format`/`out_format`, `table_layout`, `detail`, `precision`, `view`/`slice_view`, `select`, `horizons`/`slice_horizons`, `shocks`/`slice_shocks`, `vars`/`slice_vars`, and `max_rows`/`slice_max_rows`.[^docs-orch][^src-mcp]
 
 # Examples
@@ -97,5 +101,6 @@ frdc serve --no-mcp --mode all --pillars multivariate,structural
 [^c-mcp-proxy]: Friedman-cli zero-Julia C99 MCP proxy source
 [^src-core-handle]: Friedman-cli serve op handler source
 [^src-embedded-docs]: Friedman-cli embedded MCP instructions and doc resources
+[^src-spill]: Friedman-cli auto-spill metadata and DAG truncation source
 [^docs-orch]: Friedman-cli Orchestration Guide
 [^docs-arch]: Friedman-cli Runtime Architecture

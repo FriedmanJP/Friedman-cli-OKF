@@ -2,7 +2,7 @@
 type: Feature
 title: "Mixed-Frequency DFM, BVAR, and Bridge Nowcasting and Vintage News Decomposition"
 description: "Mixed-frequency monthly-to-quarterly nowcasting via Bańbura-Modugno DFMs, Bayesian VARs, and bridge equations, paired with vintage-revision news decomposition supporting index or calendar target periods."
-resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_factor_select.jl
+resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/multivariate_factor_select.jl
 tags: [nowcast, mixed-frequency, dfm, bvar, bridge, news-decomposition, multivariate]
 generated: { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:05:00Z" }
 verified:
@@ -10,22 +10,22 @@ verified:
   - { by: "antigravity/gemini-helium-xhigh", at: "2026-12-27T18:45:00Z" }
 sources:
   - id: src-mv-factors
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_factor_select.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/multivariate_factor_select.jl
     title: "Friedman-cli factor models and nowcasting estimation pillar"
   - id: src-post-est
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/post_estimation.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/post_estimation.jl
     title: "Friedman-cli post-estimation nowcast and news pillar"
   - id: doc-quickref
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/docs/src/quickref.md
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/docs/src/quickref.md
     title: "Friedman-cli agent quickref"
   - id: mem-nowcast-news
-    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/5581f91e/src/multivariate/nowcast/news.jl
+    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/fe75bc63/src/multivariate/nowcast/news.jl
     title: "MacroEconometricModels src/multivariate/nowcast/news.jl"
   - id: src-plot-xfm
-    resource: https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/plotting/plot_transforms.jl
+    resource: https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/plotting/plot_transforms.jl
     title: "Friedman-cli src/plotting/plot_transforms.jl"
   - id: mem-plot-nowcast
-    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/5581f91e/src/plotting/multivariate/nowcast.jl
+    resource: https://github.com/FriedmanJP/MacroEconometricModels.jl/blob/fe75bc63/src/plotting/multivariate/nowcast.jl
     title: "MacroEconometricModels src/plotting/multivariate/nowcast.jl"
 ---
 
@@ -41,11 +41,11 @@ All 5 operations accept handles, produce persistable JLD2 v2 handles, and suppor
 
 | Operation | CLI command | Key `--kebab-case` flags (type, default, choices/bounds) | Role (H-/H+/P) |
 |---|---|---|---|
-| [estimate.multivariate.nowcast-bridge](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_factor_select.jl) | `frdc estimate multivariate nowcast-bridge` | `--data`* (handle); `--cols` (array_string); `--frequency` (symbol, `quarterly`, `daily\|weekly\|monthly\|quarterly\|semiannual\|yearly\|mixed\|other`); `--date-col` (string); `--n-monthly`* (int, `>=1`); `--n-quarterly`* (int, `>=1`); `--lag-monthly` (int, `1`, `>=1`); `--lag-quarterly` (int, `1`, `>=1`); `--lag-target` (int, `1`, `>=1`) | Accepts data, produces handle, plottable (`overview\|heatmap`) |
-| [estimate.multivariate.nowcast-bvar](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_factor_select.jl) | `frdc estimate multivariate nowcast-bvar` | `--data`* (handle); `--cols` (array_string); `--frequency` (symbol, `quarterly`, `daily\|weekly\|monthly\|quarterly\|semiannual\|yearly\|mixed\|other`); `--date-col` (string); `--n-monthly`* (int, `>=1`); `--n-quarterly`* (int, `>=1`); `--lags` (int, `5`, `>=1`); `--tol` (float, `>0`); `--max-iter` (int, `>=1`); `--lambda0` (float, `0.2`, `>0`); `--theta0` (float, `1`, `>0`); `--miu0` (float, `1`); `--alpha0` (float, `2`, `>0`); `--prior` (symbol, `conjugate`, `conjugate\|litterman`); `--theta-cross0` (float, `>0`) | Accepts data, produces handle, plottable (`overview\|heatmap`) |
-| [estimate.multivariate.nowcast-dfm](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/multivariate_factor_select.jl) | `frdc estimate multivariate nowcast-dfm` | `--data`* (handle); `--cols` (array_string); `--frequency` (symbol, `quarterly`, `daily\|weekly\|monthly\|quarterly\|semiannual\|yearly\|mixed\|other`); `--date-col` (string); `--n-monthly`* (int, `>=1`); `--n-quarterly`* (int, `>=1`); `--factors` (int, `2`, `>=1`); `--lags` (int, `1`, `>=1`); `--idio` (symbol, `ar1`, `ar1\|iid`); `--blocks` (json); `--max-iter` (int, `100`, `>=1`); `--tol` (float, `>0`) | Accepts data, produces handle, plottable (`overview\|heatmap\|contributions`) |
-| [nowcast.news](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/post_estimation.jl) | `frdc nowcast news` | `--handle`* (handle); `--old-data`* (handle); `--new-data`* (handle); `--target-period`* (string: 1-based index or calendar date label such as `'2020-03-01'` / `'2020Q1'`); `--target-var` (string); `--groups` (array_int); `--group-names` (array_string); `--dates` (array_string); `--varnames` (array_string) | Accepts handle, produces handle, plottable |
-| [nowcast.run](https://github.com/FriedmanJP/Friedman-cli/blob/62618d9d/src/pillars/post_estimation.jl) | `frdc nowcast run` | `--handle`* (handle); `--data` (handle, required for GDFM); `--horizons` (int, `>=1`); `--target-var` (string); `--n-lags` (int, `>=1`) | Accepts handle, produces handle, plottable |
+| [estimate.multivariate.nowcast-bridge](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/multivariate_factor_select.jl) | `frdc estimate multivariate nowcast-bridge` | `--data`* (handle); `--cols` (array_string); `--frequency` (symbol, `quarterly`, `daily\|weekly\|monthly\|quarterly\|semiannual\|yearly\|mixed\|other`); `--date-col` (string); `--n-monthly`* (int, `>=1`); `--n-quarterly`* (int, `>=1`); `--lag-monthly` (int, `1`, `>=1`); `--lag-quarterly` (int, `1`, `>=1`); `--lag-target` (int, `1`, `>=1`) | Accepts data, produces handle, plottable (`overview\|heatmap`) |
+| [estimate.multivariate.nowcast-bvar](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/multivariate_factor_select.jl) | `frdc estimate multivariate nowcast-bvar` | `--data`* (handle); `--cols` (array_string); `--frequency` (symbol, `quarterly`, `daily\|weekly\|monthly\|quarterly\|semiannual\|yearly\|mixed\|other`); `--date-col` (string); `--n-monthly`* (int, `>=1`); `--n-quarterly`* (int, `>=1`); `--lags` (int, `5`, `>=1`); `--tol` (float, `>0`); `--max-iter` (int, `>=1`); `--lambda0` (float, `0.2`, `>0`); `--theta0` (float, `1`, `>0`); `--miu0` (float, `1`); `--alpha0` (float, `2`, `>0`); `--prior` (symbol, `conjugate`, `conjugate\|litterman`); `--theta-cross0` (float, `>0`) | Accepts data, produces handle, plottable (`overview\|heatmap`) |
+| [estimate.multivariate.nowcast-dfm](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/multivariate_factor_select.jl) | `frdc estimate multivariate nowcast-dfm` | `--data`* (handle); `--cols` (array_string); `--frequency` (symbol, `quarterly`, `daily\|weekly\|monthly\|quarterly\|semiannual\|yearly\|mixed\|other`); `--date-col` (string); `--n-monthly`* (int, `>=1`); `--n-quarterly`* (int, `>=1`); `--factors` (int, `2`, `>=1`); `--lags` (int, `1`, `>=1`); `--idio` (symbol, `ar1`, `ar1\|iid`); `--blocks` (json); `--max-iter` (int, `100`, `>=1`); `--tol` (float, `>0`) | Accepts data, produces handle, plottable (`overview\|heatmap\|contributions`) |
+| [nowcast.news](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/post_estimation.jl) | `frdc nowcast news` | `--handle`* (handle); `--old-data`* (handle); `--new-data`* (handle); `--target-period`* (string: 1-based index or calendar date label such as `'2020-03-01'` / `'2020Q1'`); `--target-var` (string); `--groups` (array_int); `--group-names` (array_string); `--dates` (array_string); `--varnames` (array_string) | Accepts handle, produces handle, plottable |
+| [nowcast.run](https://github.com/FriedmanJP/Friedman-cli/blob/280424bc/src/pillars/post_estimation.jl) | `frdc nowcast run` | `--handle`* (handle); `--data` (handle, required for GDFM); `--horizons` (int, `>=1`); `--target-var` (string); `--n-lags` (int, `>=1`) | Accepts handle, produces handle, plottable |
 
 # Examples
 
